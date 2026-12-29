@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi clóset</title>
+<meta name="description" content="Tu clóset virtual: sube tu ropa, arma outfits y pruébatelos en un maniquí 3D.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd3e3">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi clóset">
+<link rel="apple-touch-icon" href="icono.png"><link rel="icon" href="icono.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff6fa,#22121d);--card:light-dark(#fff,#321d2c);--ink:light-dark(#40152f,#ffeaf4);--soft:light-dark(#80566d,#d6b1c5);--rosa:light-dark(#ffe1ec,#4b2539);--rosa2:light-dark(#ffb9d3,#7d4260);--rojo:light-dark(#c2185b,#ff94bf);--on:light-dark(#fff,#3a0620);
+--c1:light-dark(#ffd3e3,#5a2b44);--c2:light-dark(#cfe6ff,#28405f);--c3:light-dark(#e3d6ff,#43325f);--c4:light-dark(#ffeda6,#5c4a1c);--c5:light-dark(#ffd9c2,#5f3a28);--c6:light-dark(#cdf2de,#24503d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:104px}
+h1,h2,h3,p{margin:0}h1,h2,h3,button,.prenda b,.msj.yo{font-family:Fredoka,Nunito,system-ui,sans-serif}h1{font-size:40px;line-height:1.02;font-weight:600}h2{font-size:24px;line-height:1.2;font-weight:600}h3{font-size:19px;font-weight:500}
+main{max-width:1080px;margin:auto;padding:20px 18px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;min-height:46px;border-radius:23px;padding:0 18px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s}button:active{transform:scale(.96)}
+[data-i]::before{content:"";flex:none;width:21px;height:21px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+.pri{background:var(--rojo);color:var(--on)}.sec{background:var(--rosa);color:var(--rojo)}.txt{padding:0 10px;color:var(--rojo)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:2px solid var(--rojo);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.head{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px 14px;margin-bottom:18px;background:var(--c);border-radius:34px;padding:22px 24px;overflow:hidden;min-height:150px}.head>div{display:grid;gap:10px;justify-items:start;align-self:center}.head p{font-weight:600;font-size:16px;max-width:34ch}.head>svg{height:clamp(104px,20vw,150px);width:auto;max-width:44vw;margin:-8px -6px -22px 0;align-self:end}
+.head button{white-space:nowrap}@media(max-width:480px){#cmsj{font-size:16px;padding-inline:12px}h1{font-size:34px}.head button{padding:0 14px}.head{padding:18px 18px}.head>svg{max-width:38vw}}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:3px;margin:0 -3px;scrollbar-width:none}.chips button{flex:none;padding:0 16px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--rosa2)}.chips [aria-pressed=true]{background:var(--rojo);color:var(--on);box-shadow:none}
+.soft{color:var(--soft);font-size:15px}
+input[type=text],select,textarea{width:100%;min-height:46px;border:1.5px solid var(--rosa2);border-radius:18px;background:var(--card);padding:10px 16px;font-size:16px}
+input[type=range]{width:100%;accent-color:var(--rojo);height:32px;margin:0}
+label{display:block;font-size:15px;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>#entrada{max-width:440px;margin:auto;padding:28px 18px;min-height:86vh;display:grid;align-content:center;gap:16px}#entrada .caja{background:var(--card);border-radius:34px;padding:24px;box-shadow:0 0 0 1.5px var(--rosa2)}#entrada form{display:grid;gap:12px}#entrada input,#mc input{width:100%;min-height:48px;border:1.5px solid var(--rosa2);border-radius:18px;background:var(--bg);padding:10px 16px;font-size:16px;color:inherit;font-family:inherit}#entrada .logo{text-align:center;background:var(--c1);border-radius:34px;padding:22px}#emsg{min-height:22px;font-weight:600;font-size:15px}#barra{display:flex;justify-content:flex-end;max-width:1080px;margin:auto;padding:12px 18px 0}#mc .fila{display:grid;gap:8px;margin-top:14px}#mc .fila button{width:100%}.medidor{height:12px;border-radius:8px;background:var(--rosa);overflow:hidden}.medidor i{display:block;height:100%;background:var(--rojo)}</style>
+<div id="entrada" hidden><div class="logo"><svg viewBox="-6 -6 134 124" style="width:120px" aria-hidden="true"><use href="#perchi"/></svg><h1>Mi clóset</h1><p style="font-weight:600;margin-top:8px">Sube tu ropa, arma outfits y pruébatelos en 3D</p></div>
+<div class="caja"><form id="eform"><h2 id="etit"></h2><label id="ecorreo">Correo<input type="email" id="email" autocomplete="email" required></label><label>Contraseña<input type="password" id="epass" required></label><p class="soft" id="epista">Al menos 8 letras o números.</p><button class="pri" id="eok2"></button><button type="button" class="txt" id="ecambia"></button><button type="button" class="txt" id="eolvido">Olvidé mi contraseña</button></form><p id="emsg" role="status"></p></div></div>
+<div id="app" hidden><div id="barra"><button class="sec" id="mcb" data-i="cara">Mi cuenta</button></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="perchi" viewBox="0 0 120 112"><path d="M60 40V31c0-7 12-8 12-18a11 11 0 0 0-22-1" fill="none" stroke="#8a2d5b" stroke-width="5" stroke-linecap="round"/><path d="M60 38 11 78c-8 7-4 22 9 22h80c13 0 17-15 9-22Z" fill="#ff7fb0" stroke="#8a2d5b" stroke-width="4" stroke-linejoin="round"/><path d="M27 88h66" stroke="#ffb7d2" stroke-width="6" stroke-linecap="round"/><g fill="#40152f"><circle cx="48" cy="69" r="4.4"/><circle cx="72" cy="69" r="4.4"/></g><path d="M53 77q7 7 14 0" fill="none" stroke="#40152f" stroke-width="3.4" stroke-linecap="round"/><g fill="#ff4f8f" opacity=".6"><circle cx="38" cy="77" r="4.5"/><circle cx="82" cy="77" r="4.5"/></g><g fill="#ffd84d" stroke="#8a2d5b" stroke-width="3" stroke-linejoin="round"><path d="M82 44 68 36v17Z"/><path d="M84 44 98 36v17Z"/><circle cx="83" cy="44.500" r="4"/></g></symbol></svg>
+<main>
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+.prenda{display:block;position:relative;padding:0;border-radius:26px;text-align:left;min-height:0;width:100%;align-self:start}.prenda.wait span{background:var(--c1)}
+.prenda span{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;aspect-ratio:4/5;background:var(--c,var(--c1));border-radius:26px;padding:16px;overflow:hidden}.prenda::before{position:absolute;right:10px;top:10px;z-index:1;width:20px!important;height:20px!important;opacity:.55}
+.prenda img{width:100%;height:100%;object-fit:contain}
+.prenda b{display:block;font-weight:500;font-size:15px;padding:8px 6px;line-height:1.25}
+.wait span{text-align:center;animation:p 1.2s infinite alternate}@keyframes p{to{opacity:.5}}
+.vacio{background:var(--c4);border-radius:34px;padding:28px 22px;text-align:center;display:grid;gap:14px;justify-items:center;margin-top:16px}.vacio svg{width:min(300px,80%);height:auto}
+#aviso{background:var(--rosa);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:15px}
+</style>
+<p id="aviso" hidden></p>
+<section id="v-closet">
+  <div class="head" style="--c:var(--c1)"><div><h1>Mi clóset</h1><p id="cuenta">Toda tu ropa en un solo lugar</p><button class="pri" id="add" data-i="mas">Agregar ropa</button></div><svg viewBox="0 0 270 150" aria-hidden="true"><style>.col{animation:mece 3.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}.col:nth-child(2n){animation-delay:-1.8s}@keyframes mece{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}</style><path d="M4 14H266" stroke="#8a2d5b" stroke-width="6" stroke-linecap="round"/><g stroke="#8a2d5b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><g class="col"><path d="M44 14v12" fill="none"/><path d="M32 28 10 44l11 19 9-5v50h30V58l9 5 11-19-22-16c-5 8-21 8-26 0Z" fill="#ff7fb0"/><path d="m45 66 3.600 7 7.800 1-5.600 5.500 1.300 7.700-7.100-3.700-7 3.700 1.300-7.700-5.700-5.500 7.900-1Z" fill="#ffd84d" stroke-width="2"/></g><g class="col"><path d="M112 14v12" fill="none"/><path d="M101 28c1 11 21 11 22 0l8 3-6 31 22 66c-21 10-49 10-70 0l22-66-6-31Z" fill="#a98bf0"/><g fill="#fff" stroke="none"><circle cx="100" cy="92" r="4"/><circle cx="120" cy="84" r="4"/><circle cx="113" cy="108" r="4"/><circle cx="92" cy="114" r="4"/><circle cx="133" cy="112" r="4"/></g><path d="M99 62h26" fill="none"/></g><g class="col"><path d="M180 14v14" fill="none"/><path d="M160 28h40l9 100h-22l-7-64-7 64h-22Z" fill="#5fa8f0"/><path d="M159 40h42M180 40v18" fill="none"/></g><g class="col"><path d="M239 14v26M226 62c0-28 26-28 26 0" fill="none"/><rect x="214" y="60" width="50" height="44" rx="11" fill="#ffc83d"/><path d="M214 76h50" fill="none"/><circle cx="239" cy="78" r="5" fill="#fff"/></g></g></svg></div>
+  
+  <input type="file" id="files" accept="image/*" multiple hidden>
+  <div class="chips" id="cats"></div>
+  <div class="vacio" id="vacio" hidden>
+    <svg viewBox="-6 -6 134 124" style="width:150px" aria-hidden="true"><use href="#perchi"/></svg>
+    <h2>¡Vamos a llenarlo!</h2>
+    <p class="soft">Pon cada prenda extendida sobre un fondo liso, con buena luz. Puedes elegir varias fotos a la vez.</p>
+    <button class="pri" id="add2" data-i="camara">Elegir fotos</button>
+  </div>
+  <div id="pte" hidden style="background:var(--rosa);border-radius:18px;padding:12px 16px;margin-top:12px"><p id="ptet" role="status" style="font-size:15px"></p><button class="txt" id="pter" data-i="gira" style="padding:0">Reintentar</button></div>
+  <div class="row" id="pt-w" style="margin-top:12px" hidden><button class="sec" id="repb" data-i="copias">Buscar repetidas</button><button class="sec" id="ptodo" data-i="plancha">Planchar todo</button><p class="soft" id="ptm" role="status"></p></div>
+  <div class="grid" id="grid"></div>
+</section>
+
+<section id="v-outfits" hidden>
+<style>
+.form{display:grid;gap:14px;margin-bottom:26px}
+.look:nth-child(4n+1){--c:var(--c3)}.look:nth-child(4n+2){--c:var(--c4)}.look:nth-child(4n+3){--c:var(--c2)}.look:nth-child(4n){--c:var(--c6)}
+.looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px 18px;margin-top:14px}
+.collage{background:var(--c,var(--c3));border-radius:30px;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:8px;padding:16px;height:300px;overflow:hidden}
+.collage img{width:42%;height:47%;object-fit:contain}.collage.few img{height:92%}
+.look h3{margin:12px 0 4px}.look p{font-size:15px}.look .row{margin-top:10px}
+</style>
+  <div class="head" style="--c:var(--c3)"><div><h1>Outfits</h1><p>Dime a dónde vas y armo algo lindo con tu ropa</p></div><svg viewBox="0 0 190 150" aria-hidden="true"><g stroke="#4b2f8f" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"><path d="M56 34 30 52l12 22 9-5v36h42V69l9 5 12-22-26-18c-6 9-26 9-32 0Z" fill="#fff"/><path d="M51 82h42M51 92h42" stroke="#ff7fb0" stroke-width="5"/><path d="M48 107h48l12 40H36Z" fill="#ff7fb0"/><path d="M62 110l-6 34M82 110l6 34" fill="none"/><path d="M132 118c14 0 22 8 40 10 6 1 8 5 8 12h-52v-14Z" fill="#ffc83d"/><path d="m150 22 5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="#ffd84d"/><path d="m176 66 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#ffd84d" stroke-width="2.500"/><path d="m18 88 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#fff" stroke-width="2.500"/></g></svg></div>
+  <div class="form">
+    <div class="chips" id="occ" aria-label="Ocasión"></div>
+    <div class="chips" id="clima" aria-label="Clima"></div>
+    <label>Combinar con una prenda<select id="fija"></select></label>
+    <label>Algo más (opcional)<input type="text" id="nota" maxlength="200" placeholder="Quiero verme elegante pero cómoda"></label>
+    <button class="pri" id="crear" data-i="brillo">Crear outfits</button>
+    <p class="soft" id="estado" role="status"></p>
+  </div>
+  <div class="looks" id="nuevos"></div>
+  <div id="guardados-w" hidden><h2 style="margin-top:32px">Guardados</h2><div class="looks" id="guardados"></div></div>
+</section>
+
+<section id="v-probador" hidden>
+<style>
+.prob{display:grid;gap:18px}@media(min-width:760px){.prob{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
+.esc{background:linear-gradient(var(--c2),var(--c1));border-radius:34px;padding:10px;display:grid;place-items:center}
+#stage{position:relative;overflow:hidden;border-radius:20px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#stage>*{position:absolute}#fondo{inset:0;width:100%;height:100%}
+.capa{cursor:grab;touch-action:none;-webkit-user-drag:none}.capa.sel{outline:1.5px dashed var(--rojo);outline-offset:3px}
+.pt{width:44px;height:44px;min-height:0;margin:-22px;padding:0;touch-action:none;display:grid;place-items:center}.pt::before{content:"";width:14px;height:14px;border-radius:50%;background:#bd1743;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
+.pt span{position:absolute;top:32px;font-size:13px;line-height:1;background:#fff;color:#231a1e;padding:2px 4px;border-radius:5px;white-space:nowrap;pointer-events:none}
+.panel{display:grid;gap:14px}.tira{display:flex;gap:8px;overflow-x:auto;padding:3px}
+.tira button{flex:none;width:80px;height:98px;padding:8px;border-radius:20px;background:var(--c,var(--c1))}.tira [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--rojo)}.tira img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.aj{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center}
+</style>
+  <div class="head" style="--c:var(--c2)"><div><h1>Probador</h1><p>Viste al maniquí y gíralo con el dedo</p><button class="pri" id="foto" data-i="camara">Subir mi foto</button></div><svg viewBox="0 0 170 150" aria-hidden="true"><g stroke="#1f4b85" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"><rect x="58" y="6" width="84" height="138" rx="42" fill="#fff"/><path d="M74 118c0-44 8-84 40-98" stroke="#cfe6ff" stroke-width="9" fill="none"/><path d="M92 52c4 6 14 6 18 0l9 4-4 22 14 46H73l14-46-4-22Z" fill="#ff7fb0"/><path d="M48 146h104" stroke-width="5"/><path d="m30 40 5 12 12 5-12 5-5 12-5-12-12-5 12-5Z" fill="#ffd84d"/><path d="m22 104 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#fff" stroke-width="2.500"/></g></svg></div>
+  <input type="file" id="fotofile" accept="image/*" hidden>
+  <div class="prob">
+    <div><div class="chips" id="modos" style="margin-bottom:10px"></div><div class="esc" id="esc"><div id="stage"></div><div id="caja3"></div></div>
+      <div class="chips" id="giros" style="margin-top:10px;justify-content:center" hidden><button type="button" data-a="0" data-i="cara">Frente</button><button type="button" data-a="-1.5708" data-i="perfil">Perfil</button><button type="button" data-a="3.1416" data-i="espalda">Espalda</button><button type="button" id="auto" data-i="gira" aria-pressed="false">Girar solo</button></div></div>
+    <div class="panel">
+      <p class="soft" id="pmsg" role="status"></p>
+      <div class="chips" id="pcats"></div>
+      <label id="capasw" style="display:flex;align-items:center;gap:10px;min-height:44px"><input type="checkbox" id="capas" style="width:22px;height:22px;accent-color:var(--rojo);flex:none;margin:0">Usar por capas: la siguiente prenda se pone encima</label>
+      <div class="tira" id="tira"></div>
+      <div id="ajustes" hidden>
+        <h3 id="ajn"></h3><p class="soft" id="ajp"></p>
+        <div class="aj"><label for="fs" id="fsl">Tamaño</label><input type="range" id="fs" min="0.4" max="2.2" step="0.01"><label for="fx">Ancho</label><input type="range" id="fx" min="0.5" max="1.7" step="0.01"><label for="fy">Largo</label><input type="range" id="fy" min="0.5" max="1.7" step="0.01"><label for="fr" id="frl">Giro</label><input type="range" id="fr" min="-60" max="60" step="1"><label for="fd" id="fdl">Altura</label><input type="range" id="fd" min="-0.12" max="0.12" step="0.005"></div>
+        <div class="row"><button class="sec" id="abrir" data-i="boton" hidden></button><button class="sec" id="capa" data-i="capas" hidden></button><button class="sec" id="front" data-i="mete">Traer al frente</button><button class="txt" id="reset" data-i="deshacer">Restablecer</button><button class="txt" id="quitar" data-i="menos">Quitar</button></div>
+      </div>
+      <div class="row"><button class="pri" id="saveLook" data-i="corazon">Guardar outfit</button><button class="sec" id="png" data-i="baja" hidden>Descargar</button><button class="txt" id="limpiar" data-i="basura">Quitar todo</button></div>
+      <div class="row" id="fotoops" hidden><button class="txt" id="puntos" data-i="lapiz">Corregir puntos del cuerpo</button><button class="txt" id="borrafoto" data-i="basura">Eliminar mi foto</button></div>
+    </div>
+  </div>
+</section>
+<section id="v-chat" hidden>
+<style>
+#hilo{display:grid;gap:14px;align-content:start;padding-bottom:12px;min-height:46vh}
+.msj{max-width:min(620px,88%);white-space:pre-wrap;overflow-wrap:anywhere;border-radius:8px 24px 24px 24px;padding:12px 18px;justify-self:start;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--rosa2)}.msj.yo{justify-self:end;border-radius:24px 24px 8px 24px;background:var(--rojo);color:var(--on);box-shadow:none}.msj.mal{background:none;border:1px solid var(--rosa2)}
+.msj img{display:block;max-width:180px;max-height:220px;border-radius:12px;margin-bottom:8px}
+#hilo .looks{margin:0;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}#hilo .collage{height:230px}
+#pie{position:sticky;bottom:86px;background:var(--bg);padding:10px 0 12px;display:grid;gap:10px;z-index:2}
+#escribe{display:flex;gap:8px;align-items:flex-end}#escribe textarea{flex:1;resize:none;max-height:140px;line-height:1.4}#escribe button{flex:none}
+#fotoc{padding:0;width:46px;min-height:46px;display:grid;place-items:center}
+#adj{display:flex;align-items:center;gap:10px}#adj img{height:56px;border-radius:10px}
+</style>
+  <div class="head" style="--c:var(--c4)"><div><h1>Chat</h1><p>Soy Perchi, tu estilista. Pregúntame lo que quieras</p><button class="sec" id="cborra" data-i="basura" hidden>Borrar chat</button></div><svg viewBox="-6 -6 134 124" aria-hidden="true"><use href="#perchi"/></svg></div>
+  <div id="hilo" aria-live="polite"></div>
+  <div id="pie">
+    <div class="chips" id="ideas"></div>
+    <div id="adj" hidden><img id="adji" alt="Foto adjunta"><button class="txt" id="adjx">Quitar foto</button></div>
+    <form id="escribe"><button type="button" class="sec" id="fotoc" data-i="camara" aria-label="Adjuntar una foto" hidden></button><textarea id="cmsj" rows="1" maxlength="1500" placeholder="Escríbele a Perchi" aria-label="Mensaje"></textarea><button class="pri" id="cenv" data-i="envia">Enviar</button></form>
+    <input type="file" id="cfile" accept="image/*" hidden>
+  </div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(520px,calc(100% - 20px));background:var(--card);border-radius:32px;box-shadow:0 0 0 1.5px var(--rosa2),0 10px 28px #7a1f4a2e;display:flex;gap:4px;padding:6px;z-index:5}
+nav button{flex:1;flex-direction:column;gap:2px;min-height:56px;padding:4px;border-radius:26px;font-size:14px;line-height:1.1;color:var(--soft)}nav button::before{width:24px;height:24px}nav [aria-current=page]{background:var(--rosa);color:var(--rojo)}
+dialog{border:0;padding:22px;background:var(--bg);color:var(--ink);width:min(720px,100%);max-height:96dvh;border-radius:34px;overflow:auto}dialog::backdrop{background:#1a0f13a0}
+dialog form{display:grid;gap:14px}#lupa{position:relative;height:min(52dvh,640px);overflow:hidden;border-radius:18px;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--rosa)}#aro{position:absolute;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px #bd1743;pointer-events:none}
+#lienzo{position:absolute;left:0;top:0;transform-origin:0 0;background:repeating-conic-gradient(#f3dfe5 0 25%,#fff 0 50%) 0/18px 18px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:24px;font-weight:700;z-index:9;width:max-content;max-width:90vw;font-size:15px}
+</style>
+<nav><button data-t="closet" data-i="percha">Clóset</button><button data-t="outfits" data-i="brillo">Outfits</button><button data-t="probador" data-i="espejo">Probador</button><button data-t="chat" data-i="chat">Chat</button></nav>
+<div id="toast" role="status" hidden></div>
+<style>
+.par{border-top:1px solid var(--rosa2);padding:16px 0;display:grid;gap:10px}.dos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.op{min-height:0;padding:0;border-radius:18px;text-align:left}.op span{display:block;height:180px;background:var(--rosa);border-radius:18px;padding:10px}.op img{width:100%;height:100%;object-fit:contain}
+.op b{display:block;margin-top:8px;text-align:center;border-radius:20px;padding:9px;font-weight:500;background:var(--rosa)}.op[aria-pressed=true] b{background:var(--rojo);color:var(--on)}.op[aria-pressed=true] img{opacity:.4}.op small{display:block;text-align:center;font-size:14px;color:var(--soft);padding-top:4px}
+#rep .pie{position:sticky;bottom:-20px;background:var(--bg);padding:12px 0 20px}
+</style>
+<dialog id="rep" aria-labelledby="rt"><h2 id="rt" tabindex="-1" autofocus style="outline:0">Prendas repetidas</h2><p class="soft" id="rest" role="status" style="margin:6px 0 12px"></p><div id="rlista"></div><div class="row pie"><button class="pri" id="rok" data-i="basura" hidden></button><button class="txt" id="rx" data-i="equis">Cerrar</button></div></dialog>
+<dialog id="dlg" aria-labelledby="dt"><form method="dialog" id="ed">
+  <h2 id="dt" tabindex="-1" autofocus style="outline:0">Editar prenda</h2>
+  <div id="corte"><div id="lupa"><canvas id="lienzo"></canvas><div id="aro" hidden></div></div>
+    <div class="row" style="margin-top:10px"><button type="button" class="sec" id="borra" data-i="borrador" aria-pressed="false">Borrar</button><button type="button" class="sec" id="recu" data-i="pincel" aria-pressed="false">Recuperar</button><button type="button" class="sec" id="undo" data-i="deshacer" disabled>Deshacer</button></div>
+    <div class="row"><button type="button" class="txt" id="zm" data-i="lupam" aria-label="Alejar">Alejar</button><button type="button" class="txt" id="zp" data-i="lupa" aria-label="Acercar">Acercar</button><button type="button" class="txt" id="zt" data-i="marco">Ver completa</button></div>
+    <p class="soft" id="ayuda"></p>
+    <label id="grw">Grosor del pincel<input type="range" id="gr" min="4" max="70" value="24"></label>
+    <div class="chips" id="modo" style="margin-top:10px"></div>
+    <label id="tolw">Cuánto fondo quitar<input type="range" id="tol" min="8" max="110"></label>
+    <label>Planchado<input type="range" id="pl" min="0" max="100"></label>
+    <label>Luz<input type="range" id="lz" min="-40" max="80"></label>
+  </div>
+  <p class="soft" id="cargando" role="status" hidden>Abriendo la foto…</p>
+  <div id="nocorte" hidden><p class="soft" id="porque"></p><div class="row" style="margin-top:8px"><button type="button" class="sec" id="otra" data-i="gira">Reintentar</button><button type="button" class="sec" id="reel" data-i="camara">Elegir la foto otra vez</button></div><input type="file" id="reelf" accept="image/*" hidden></div>
+  <label>Nombre<input type="text" id="en" maxlength="60"></label>
+  <label>Tipo<select id="ec"></select></label>
+  <label id="elw">Dónde va<select id="el"></select></label>
+  <p id="eest" role="status" hidden></p>
+  <div class="row"><button type="button" class="pri" id="eok" data-i="corazon">Guardar</button><button type="button" class="txt" id="ecomb" data-i="brillo">Combinar</button><button type="button" class="txt" id="edel" data-i="basura">Eliminar</button><button type="button" class="txt" id="ex" data-i="equis">Cerrar</button></div>
+</form></dialog>
+
+<dialog id="mc" aria-labelledby="mct"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h2 id="mct">Mi cuenta</h2><button class="txt" id="mcx" data-i="equis">Cerrar</button></div><p id="correo" style="overflow-wrap:anywhere;font-weight:700"></p><p class="soft" id="mcn" style="margin:12px 0 6px"></p><div class="medidor"><i id="mcm"></i></div>
+<div class="fila"><button class="sec" id="traer" data-i="percha">Traer mi clóset desde una copia</button><button class="sec" id="copia" data-i="baja">Descargar copia</button><button class="sec" id="salir" data-i="equis">Cerrar sesión</button><button class="txt" id="borrac" data-i="basura">Eliminar mi cuenta</button></div><p id="mcs" role="status" style="font-weight:600;margin-top:10px;font-size:15px"></p><input type="file" id="cfzip" accept=".zip,application/zip" hidden></dialog>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script src="nube.js"></script>
+</body>
+</html>
