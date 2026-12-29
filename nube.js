@@ -18,7 +18,7 @@ const assets={async upload(b){const id='n'+crypto.randomUUID().replace(/-/g,'');
 /* ---------- datos ---------- */
 const T=()=>nube.from('documentos'),mem={},oyen=[];
 const foto=c=>({docs:Object.entries(mem[c]).map(([id,d])=>({id,data:()=>d}))}),avisa=c=>oyen.forEach(o=>o.c===c&&mem[c]&&o.f(foto(c)));
-async function lee(c){const m={};for(let n=0;;n+=500){const L=await pide(T().select('id,datos').eq('col',c).order('id').range(n,n+499));for(const x of L)m[x.id]=x.datos;if(L.length<500)break}await firmaDirs(Object.values(m).flatMap(d=>[d.img,d.orig]));mem[c]=m}
+async function lee(c){const m={};for(let n=0;;n+=500){const L=await pide(T().select('id,datos').eq('col',c).order('id').range(n,n+499));for(const x of L)m[x.id]=x.datos;if(L.length<500)break}await firmaDirs(Object.values(m).flatMap(d=>[d.img,d.orig,d.tras?.orig]));mem[c]=m}
 const db={collection:c=>({onSnapshot(f,mal){oyen.push({c,f});lee(c).then(()=>avisa(c)).catch(e=>{console.warn('leer',e);mal?.(e)})}}),
   doc:r=>{const[c,id]=r.split('/');return{
     async set(d){await pide(T().upsert({usuario:yo.id,col:c,id,datos:d}));if(mem[c]){mem[c][id]=structuredClone(d);avisa(c)}},
@@ -48,7 +48,7 @@ const downloads={async save({filename,data}){const u=URL.createObjectURL(data in
 window.NUBE={url,limite:1000,get uid(){return yo.id},
   /* Trae una copia hecha con "Descargar copia". Cada prenda queda idéntica; si se corta, al repetir sigue donde iba. */
   async trae(datos,abreFoto,avance){
-    const docs=[...datos.closet.map(d=>['closet',d]),...datos.looks.map(d=>['looks',d]),...(datos.foto?[['yo',{...datos.foto,id:'foto'}]]:[])],ids=[...new Set(docs.flatMap(([,d])=>[d.img,d.orig]).filter(Boolean))],ya=new Set();
+    const docs=[...datos.closet.map(d=>['closet',d]),...datos.looks.map(d=>['looks',d]),...(datos.foto?[['yo',{...datos.foto,id:'foto'}]]:[])],ids=[...new Set(docs.flatMap(([,d])=>[d.img,d.orig,d.tras?.orig]).filter(Boolean))],ya=new Set();
     const hay=Object.keys(mem.closet||{}),n=new Set([...hay,...datos.closet.map(d=>d.id)]).size;if(n>NUBE.limite)throw{code:'limite'};
     for(let k=0;;k+=1000){const L=await pide(B().list(yo.id,{limit:1000,offset:k}));L.forEach(x=>ya.add(x.name));if(L.length<1000)break}
     let k=0;const falta=ids.filter(i=>!ya.has(i)),cinta=async()=>{for(let i;i=falta.pop();){for(let v=0;;v++)try{await sube(i,await abreFoto(i));break}catch(e){if(v>2||e.code==='quota_or_state')throw e;await new Promise(r=>setTimeout(r,1500))}avance(++k,k+falta.length)}};
@@ -72,7 +72,7 @@ let abierta=false;
 async function abre(u){if(!u||abierta)return;abierta=true;yo=u;try{dir=JSON.parse(localStorage.getItem(kd())||'{}')}catch(x){}
   nube.from('perfiles').select('limite').then(({data})=>{if(data?.[0])NUBE.limite=data[0].limite});
   window.claude={use:async n=>({user:{isOwner:async()=>true,id:async()=>yo.id},db,assets,sample:ia,downloads})[n]||null};
-  $('entrada').hidden=true;$('app').hidden=false;$('correo').textContent=yo.email||'';const e=document.createElement('script');e.src='app.js?v=1';document.body.append(e)}
+  $('entrada').hidden=true;$('app').hidden=false;$('correo').textContent=yo.email||'';const e=document.createElement('script');e.src='app.js?v=2';document.body.append(e)}
 let recupera=/type=recovery/.test(location.hash);
 nube.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){recupera=true;$('entrada').hidden=false;pinta('clave')}else if(ev==='SIGNED_OUT'&&abierta)location.reload();else if(ev==='SIGNED_IN'&&!recupera&&s)setTimeout(()=>abre(s.user),0)});
 nube.auth.getSession().then(({data:{session:s}})=>{if(recupera&&s){$('entrada').hidden=false;pinta('clave')}else if(s)abre(s.user);else{$('entrada').hidden=false;pinta('entrar')}});

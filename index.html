@@ -116,7 +116,7 @@ label{display:block;font-size:15px;font-weight:600}
       <div id="ajustes" hidden>
         <h3 id="ajn"></h3><p class="soft" id="ajp"></p>
         <div class="aj"><label for="fs" id="fsl">Tamaño</label><input type="range" id="fs" min="0.4" max="2.2" step="0.01"><label for="fx">Ancho</label><input type="range" id="fx" min="0.5" max="1.7" step="0.01"><label for="fy">Largo</label><input type="range" id="fy" min="0.5" max="1.7" step="0.01"><label for="fr" id="frl">Giro</label><input type="range" id="fr" min="-60" max="60" step="1"><label for="fd" id="fdl">Altura</label><input type="range" id="fd" min="-0.12" max="0.12" step="0.005"></div>
-        <div class="row"><button class="sec" id="abrir" data-i="boton" hidden></button><button class="sec" id="capa" data-i="capas" hidden></button><button class="sec" id="front" data-i="mete">Traer al frente</button><button class="txt" id="reset" data-i="deshacer">Restablecer</button><button class="txt" id="quitar" data-i="menos">Quitar</button></div>
+        <div class="row"><button class="sec" id="abrir" data-i="boton" hidden></button><button class="sec" id="veat" data-i="espalda">Cambiar cómo se ve atrás</button><button class="sec" id="capa" data-i="capas" hidden></button><button class="sec" id="front" data-i="mete">Traer al frente</button><button class="txt" id="reset" data-i="deshacer">Restablecer</button><button class="txt" id="quitar" data-i="menos">Quitar</button></div>
       </div>
       <div class="row"><button class="pri" id="saveLook" data-i="corazon">Guardar outfit</button><button class="sec" id="png" data-i="baja" hidden>Descargar</button><button class="txt" id="limpiar" data-i="basura">Quitar todo</button></div>
       <div class="row" id="fotoops" hidden><button class="txt" id="puntos" data-i="lapiz">Corregir puntos del cuerpo</button><button class="txt" id="borrafoto" data-i="basura">Eliminar mi foto</button></div>
@@ -164,6 +164,8 @@ dialog form{display:grid;gap:14px}#lupa{position:relative;height:min(52dvh,640px
 <dialog id="rep" aria-labelledby="rt"><h2 id="rt" tabindex="-1" autofocus style="outline:0">Prendas repetidas</h2><p class="soft" id="rest" role="status" style="margin:6px 0 12px"></p><div id="rlista"></div><div class="row pie"><button class="pri" id="rok" data-i="basura" hidden></button><button class="txt" id="rx" data-i="equis">Cerrar</button></div></dialog>
 <dialog id="dlg" aria-labelledby="dt"><form method="dialog" id="ed">
   <h2 id="dt" tabindex="-1" autofocus style="outline:0">Editar prenda</h2>
+  <div class="chips" id="lados" style="margin:10px 0"></div>
+  <div id="atras" hidden><p class="soft" id="atxt" style="margin-bottom:10px"></p><div class="chips" id="atm"></div><div class="row" style="margin-top:12px"><button type="button" class="pri" id="atf" data-i="camara">Agregar foto de atrás</button><button type="button" class="txt" id="atq" data-i="basura" hidden>Quitar foto</button></div><input type="file" id="atfile" accept="image/*" hidden></div>
   <div id="corte"><div id="lupa"><canvas id="lienzo"></canvas><div id="aro" hidden></div></div>
     <div class="row" style="margin-top:10px"><button type="button" class="sec" id="borra" data-i="borrador" aria-pressed="false">Borrar</button><button type="button" class="sec" id="recu" data-i="pincel" aria-pressed="false">Recuperar</button><button type="button" class="sec" id="undo" data-i="deshacer" disabled>Deshacer</button></div>
     <div class="row"><button type="button" class="txt" id="zm" data-i="lupam" aria-label="Alejar">Alejar</button><button type="button" class="txt" id="zp" data-i="lupa" aria-label="Acercar">Acercar</button><button type="button" class="txt" id="zt" data-i="marco">Ver completa</button></div>
@@ -188,6 +190,6 @@ dialog form{display:grid;gap:14px}#lupa{position:relative;height:min(52dvh,640px
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="nube.js"></script>
+<script src="nube.js?v=2"></script>
 </body>
 </html>
