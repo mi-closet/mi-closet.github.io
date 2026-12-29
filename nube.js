@@ -45,7 +45,7 @@ ia.limits=async()=>({images:{maxCount:1}});
 ia.json=async(p,o)=>{const{text:t}=await ia(p,o);for(const f of[()=>t,()=>t.match(/```(?:json)?\s*([\s\S]*?)```/)[1],()=>t.slice(t.search(/[{[]/),Math.max(t.lastIndexOf('}'),t.lastIndexOf(']'))+1)])try{return JSON.parse(f())}catch(x){}throw{code:'invalid_json',text:t}};
 
 const downloads={async save({filename,data}){const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data])),a=Object.assign(document.createElement('a'),{href:u,download:filename});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}};
-window.NUBE={url,limite:1000,get uid(){return yo.id},
+window.NUBE={url,limite:1000,ia:false,get uid(){return yo.id},
   /* Trae una copia hecha con "Descargar copia". Cada prenda queda idéntica; si se corta, al repetir sigue donde iba. */
   async trae(datos,abreFoto,avance){
     const docs=[...datos.closet.map(d=>['closet',d]),...datos.looks.map(d=>['looks',d]),...(datos.foto?[['yo',{...datos.foto,id:'foto'}]]:[])],ids=[...new Set(docs.flatMap(([,d])=>[d.img,d.orig,d.tras?.orig]).filter(Boolean))],ya=new Set();
@@ -70,9 +70,10 @@ $('eform').onsubmit=async e=>{e.preventDefault();const email=$('email').value.tr
 $('eolvido').onclick=async()=>{const email=$('email').value.trim();if(!email){di('Escribe tu correo arriba y vuelve a tocar aquí.');return}const{error}=await nube.auth.resetPasswordForEmail(email,{redirectTo:vuelta()});di(error?ES(error):'Si ese correo tiene cuenta, te llegará un enlace para cambiar la contraseña.',!error)};
 let abierta=false;
 async function abre(u){if(!u||abierta)return;abierta=true;yo=u;try{dir=JSON.parse(localStorage.getItem(kd())||'{}')}catch(x){}
-  nube.from('perfiles').select('limite').then(({data})=>{if(data?.[0])NUBE.limite=data[0].limite});
-  window.claude={use:async n=>({user:{isOwner:async()=>true,id:async()=>yo.id},db,assets,sample:ia,downloads})[n]||null};
-  $('entrada').hidden=true;$('app').hidden=false;$('correo').textContent=yo.email||'';const e=document.createElement('script');e.src='app.js?v=2';document.body.append(e)}
+  // Tope de prendas y permiso de IA de esta cuenta. El servidor lo vuelve a comprobar en cada pregunta.
+  const perfil=Promise.resolve(nube.from('perfiles').select('*')).then(({data})=>{const p=data?.[0];if(p){NUBE.limite=p.limite;NUBE.ia=!!p.ia}}).catch(()=>{});
+  window.claude={use:async n=>(n==='sample'&&(await perfil,!NUBE.ia))?null:({user:{isOwner:async()=>true,id:async()=>yo.id},db,assets,sample:ia,downloads})[n]||null};
+  $('entrada').hidden=true;$('app').hidden=false;$('correo').textContent=yo.email||'';const e=document.createElement('script');e.src='app.js?v=3';document.body.append(e)}
 let recupera=/type=recovery/.test(location.hash);
 nube.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){recupera=true;$('entrada').hidden=false;pinta('clave')}else if(ev==='SIGNED_OUT'&&abierta)location.reload();else if(ev==='SIGNED_IN'&&!recupera&&s)setTimeout(()=>abre(s.user),0)});
 nube.auth.getSession().then(({data:{session:s}})=>{if(recupera&&s){$('entrada').hidden=false;pinta('clave')}else if(s)abre(s.user);else{$('entrada').hidden=false;pinta('entrar')}});
