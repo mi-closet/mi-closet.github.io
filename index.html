@@ -6,26 +6,26 @@
 <title>Mi clóset</title>
 <meta name="description" content="Tu clóset virtual: sube tu ropa, arma outfits y pruébatelos en un maniquí 3D.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#faf6f1">
+<meta name="theme-color" content="#ffd3e3">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi clóset">
 <link rel="apple-touch-icon" href="icono.png"><link rel="icon" href="icono.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#faf6f1,#181214);--card:light-dark(#fffdfa,#241b1e);--ink:light-dark(#2e2226,#f6ece7);--soft:light-dark(#786662,#c4aeaa);--rosa:light-dark(#f3e6e1,#38292e);--rosa2:light-dark(#dfcbc4,#5b444a);--rojo:light-dark(#7b2740,#eaa9b8);--on:light-dark(#fffaf7,#35101c);--serif:"Playfair Display",Georgia,serif;
---c1:light-dark(#f3e4e0,#3d2a2f);--c2:light-dark(#e7ebec,#2a3236);--c3:light-dark(#ece6ee,#352c3a);--c4:light-dark(#f4ecdb,#3b3222);--c5:light-dark(#f2e3d7,#3d2d24);--c6:light-dark(#e5ece2,#29352b)}
+:root{color-scheme:light dark;--bg:light-dark(#fff6fa,#22121d);--card:light-dark(#fff,#321d2c);--ink:light-dark(#40152f,#ffeaf4);--soft:light-dark(#80566d,#d6b1c5);--rosa:light-dark(#ffe1ec,#4b2539);--rosa2:light-dark(#ffb9d3,#7d4260);--rojo:light-dark(#c2185b,#ff94bf);--on:light-dark(#fff,#3a0620);
+--c1:light-dark(#ffd3e3,#5a2b44);--c2:light-dark(#cfe6ff,#28405f);--c3:light-dark(#e3d6ff,#43325f);--c4:light-dark(#ffeda6,#5c4a1c);--c5:light-dark(#ffd9c2,#5f3a28);--c6:light-dark(#cdf2de,#24503d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'DM Sans',system-ui,sans-serif;overflow-x:clip;padding-bottom:104px}
-h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);text-wrap:balance}h1{font-size:46px;line-height:1.05;font-weight:500;letter-spacing:-.01em}h2{font-size:26px;line-height:1.2;font-weight:500}h3{font-size:22px;line-height:1.25;font-weight:500}h4{margin:14px 0 2px;font-size:14px;font-weight:600;color:var(--rojo)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:104px}
+h1,h2,h3,p{margin:0}h1,h2,h3,button,.prenda b,.msj.yo{font-family:Fredoka,Nunito,system-ui,sans-serif}h1{font-size:40px;line-height:1.02;font-weight:600}h2{font-size:24px;line-height:1.2;font-weight:600}h3{font-size:19px;font-weight:500}
 main{max-width:1080px;margin:auto;padding:20px 18px}
 button,select,input,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none;min-height:46px;border-radius:14px;padding:0 18px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s}button:active{transform:scale(.96)}
+button{cursor:pointer;border:0;background:none;min-height:46px;border-radius:23px;padding:0 18px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s}button:active{transform:scale(.96)}
 [data-i]::before{content:"";flex:none;width:21px;height:21px;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 .pri{background:var(--rojo);color:var(--on)}.sec{background:var(--rosa);color:var(--rojo)}.txt{padding:0 10px;color:var(--rojo)}
 button:disabled{opacity:.5;cursor:default}
 :focus-visible{outline:2px solid var(--rojo);outline-offset:2px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.head{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px 14px;margin-bottom:18px;padding:14px 2px 20px;border-bottom:1px solid var(--rosa2)}.head{display:block}.head>svg{display:none}@media(min-width:680px){.head>div{grid-template-columns:minmax(0,1fr) auto;align-items:center;row-gap:4px}.head>div>:is(button,.row){grid-column:2;grid-row:1/3}}.head>div{display:grid;gap:10px;justify-items:start;align-self:center}.head p{color:var(--soft);font-size:16px;max-width:34ch}.head>svg{height:clamp(104px,20vw,150px);width:auto;max-width:44vw;margin:-8px -6px -22px 0;align-self:end}
-.head button{white-space:nowrap}@media(max-width:480px){#cmsj{font-size:16px;padding-inline:12px}h1{font-size:38px}.head button{padding:0 14px}.head>svg{max-width:38vw}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.head{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:6px 14px;margin-bottom:18px;background:var(--c);border-radius:34px;padding:22px 24px;overflow:hidden;min-height:150px}.head>div{display:grid;gap:10px;justify-items:start;align-self:center}.head p{font-weight:600;font-size:16px;max-width:34ch}.head>svg{height:clamp(104px,20vw,150px);width:auto;max-width:44vw;margin:-8px -6px -22px 0;align-self:end}
+.head button{white-space:nowrap}@media(max-width:480px){#cmsj{font-size:16px;padding-inline:12px}h1{font-size:34px}.head button{padding:0 14px}.head{padding:18px 18px}.head>svg{max-width:38vw}}
 .chips{display:flex;gap:6px;overflow-x:auto;padding:3px;margin:0 -3px;scrollbar-width:none}.chips button{flex:none;padding:0 16px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--rosa2)}.chips [aria-pressed=true]{background:var(--rojo);color:var(--on);box-shadow:none}
 .soft{color:var(--soft);font-size:15px}
 input[type=text],select,textarea{width:100%;min-height:46px;border:1.5px solid var(--rosa2);border-radius:18px;background:var(--card);padding:10px 16px;font-size:16px}
@@ -39,21 +39,21 @@ label{display:block;font-size:15px;font-weight:600}
 <div id="entrada" hidden><div class="logo"><svg viewBox="-6 -6 134 124" style="width:120px" aria-hidden="true"><use href="#perchi"/></svg><h1>Mi clóset</h1><p style="font-weight:600;margin-top:8px">Sube tu ropa, arma outfits y pruébatelos en 3D</p></div>
 <div class="caja"><form id="eform"><h2 id="etit"></h2><label id="ecorreo">Correo<input type="email" id="email" autocomplete="email" required></label><label>Contraseña<input type="password" id="epass" required></label><p class="soft" id="epista">Al menos 8 letras o números.</p><button class="pri" id="eok2"></button><button type="button" class="txt" id="ecambia"></button><button type="button" class="txt" id="eolvido">Olvidé mi contraseña</button></form><p id="emsg" role="status"></p></div></div>
 <div id="app" hidden><div id="barra"><button class="sec" id="mcb" data-i="cara">Mi cuenta</button></div>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="perchi" viewBox="0 0 120 112"><path d="M60 40V31c0-7 12-8 12-18a11 11 0 0 0-22-1" fill="none" stroke="#5f2537" stroke-width="5" stroke-linecap="round"/><path d="M60 38 11 78c-8 7-4 22 9 22h80c13 0 17-15 9-22Z" fill="#d9a5a8" stroke="#5f2537" stroke-width="4" stroke-linejoin="round"/><path d="M27 88h66" stroke="#efd4d2" stroke-width="6" stroke-linecap="round"/><g fill="#40152f"><circle cx="48" cy="69" r="4.4"/><circle cx="72" cy="69" r="4.4"/></g><path d="M53 77q7 7 14 0" fill="none" stroke="#40152f" stroke-width="3.4" stroke-linecap="round"/><g fill="#b5606f" opacity=".6"><circle cx="38" cy="77" r="4.5"/><circle cx="82" cy="77" r="4.5"/></g><g fill="#d6b26c" stroke="#5f2537" stroke-width="3" stroke-linejoin="round"><path d="M82 44 68 36v17Z"/><path d="M84 44 98 36v17Z"/><circle cx="83" cy="44.500" r="4"/></g></symbol></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="perchi" viewBox="0 0 120 112"><path d="M60 40V31c0-7 12-8 12-18a11 11 0 0 0-22-1" fill="none" stroke="#8a2d5b" stroke-width="5" stroke-linecap="round"/><path d="M60 38 11 78c-8 7-4 22 9 22h80c13 0 17-15 9-22Z" fill="#ff7fb0" stroke="#8a2d5b" stroke-width="4" stroke-linejoin="round"/><path d="M27 88h66" stroke="#ffb7d2" stroke-width="6" stroke-linecap="round"/><g fill="#40152f"><circle cx="48" cy="69" r="4.4"/><circle cx="72" cy="69" r="4.4"/></g><path d="M53 77q7 7 14 0" fill="none" stroke="#40152f" stroke-width="3.4" stroke-linecap="round"/><g fill="#ff4f8f" opacity=".6"><circle cx="38" cy="77" r="4.5"/><circle cx="82" cy="77" r="4.5"/></g><g fill="#ffd84d" stroke="#8a2d5b" stroke-width="3" stroke-linejoin="round"><path d="M82 44 68 36v17Z"/><path d="M84 44 98 36v17Z"/><circle cx="83" cy="44.500" r="4"/></g></symbol></svg>
 <main>
 <style>
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
-.prenda{display:block;position:relative;padding:0;border-radius:16px;text-align:left;min-height:0;width:100%;align-self:start}.prenda.wait span{background:var(--c1)}
-.prenda span{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;aspect-ratio:4/5;background:#fff;box-shadow:inset 0 0 0 1px var(--rosa2);border-radius:16px;padding:16px;overflow:hidden}.prenda::before{display:none;position:absolute;right:10px;top:10px;z-index:1;width:20px!important;height:20px!important;opacity:.55}
+.prenda{display:block;position:relative;padding:0;border-radius:26px;text-align:left;min-height:0;width:100%;align-self:start}.prenda.wait span{background:var(--c1)}
+.prenda span{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;aspect-ratio:4/5;background:#fff;box-shadow:inset 0 0 0 5px var(--c,var(--c1));border-radius:26px;padding:16px;overflow:hidden}.prenda::before{position:absolute;right:10px;top:10px;z-index:1;width:20px!important;height:20px!important;opacity:.55}
 .prenda img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 5px #0002)}
 .prenda b{display:block;font-weight:500;font-size:15px;padding:8px 6px;line-height:1.25}
 .wait span{text-align:center;animation:p 1.2s infinite alternate}@keyframes p{to{opacity:.5}}
-.vacio{background:var(--c4);border-radius:20px;padding:28px 22px;text-align:center;display:grid;gap:14px;justify-items:center;margin-top:16px}.vacio svg{width:min(300px,80%);height:auto}
+.vacio{background:var(--c4);border-radius:34px;padding:28px 22px;text-align:center;display:grid;gap:14px;justify-items:center;margin-top:16px}.vacio svg{width:min(300px,80%);height:auto}
 #aviso{background:var(--rosa);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-size:15px}
-.nada{grid-column:1/-1;display:grid;gap:14px;justify-items:center;text-align:center;padding:44px 20px;color:var(--soft)}.nada p{max-width:38ch}</style>
+</style>
 <p id="aviso" hidden></p>
 <section id="v-closet">
-  <div class="head" style="--c:var(--c1)"><div><h1>Mi clóset</h1><p id="cuenta">Toda tu ropa en un solo lugar</p><div class="row"><button class="pri" id="add" data-i="mas">Agregar ropa</button><button class="sec" id="addz" data-i="zapatos">Agregar zapatos</button></div></div><svg viewBox="0 0 270 150" aria-hidden="true"><style>.col{animation:mece 3.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}.col:nth-child(2n){animation-delay:-1.8s}@keyframes mece{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}</style><path d="M4 14H266" stroke="#8a2d5b" stroke-width="6" stroke-linecap="round"/><g stroke="#8a2d5b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><g class="col"><path d="M44 14v12" fill="none"/><path d="M32 28 10 44l11 19 9-5v50h30V58l9 5 11-19-22-16c-5 8-21 8-26 0Z" fill="#ff7fb0"/><path d="m45 66 3.600 7 7.800 1-5.600 5.500 1.300 7.700-7.100-3.700-7 3.700 1.300-7.700-5.700-5.500 7.900-1Z" fill="#ffd84d" stroke-width="2"/></g><g class="col"><path d="M112 14v12" fill="none"/><path d="M101 28c1 11 21 11 22 0l8 3-6 31 22 66c-21 10-49 10-70 0l22-66-6-31Z" fill="#a98bf0"/><g fill="#fff" stroke="none"><circle cx="100" cy="92" r="4"/><circle cx="120" cy="84" r="4"/><circle cx="113" cy="108" r="4"/><circle cx="92" cy="114" r="4"/><circle cx="133" cy="112" r="4"/></g><path d="M99 62h26" fill="none"/></g><g class="col"><path d="M180 14v14" fill="none"/><path d="M160 28h40l9 100h-22l-7-64-7 64h-22Z" fill="#5fa8f0"/><path d="M159 40h42M180 40v18" fill="none"/></g><g class="col"><path d="M239 14v26M226 62c0-28 26-28 26 0" fill="none"/><rect x="214" y="60" width="50" height="44" rx="11" fill="#ffc83d"/><path d="M214 76h50" fill="none"/><circle cx="239" cy="78" r="5" fill="#fff"/></g></g></svg></div>
+  <div class="head" style="--c:var(--c1)"><div><h1>Mi clóset</h1><p id="cuenta">Toda tu ropa en un solo lugar</p><button class="pri" id="add" data-i="mas">Agregar ropa</button></div><svg viewBox="0 0 270 150" aria-hidden="true"><style>.col{animation:mece 3.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}.col:nth-child(2n){animation-delay:-1.8s}@keyframes mece{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}</style><path d="M4 14H266" stroke="#8a2d5b" stroke-width="6" stroke-linecap="round"/><g stroke="#8a2d5b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><g class="col"><path d="M44 14v12" fill="none"/><path d="M32 28 10 44l11 19 9-5v50h30V58l9 5 11-19-22-16c-5 8-21 8-26 0Z" fill="#ff7fb0"/><path d="m45 66 3.600 7 7.800 1-5.600 5.500 1.300 7.700-7.100-3.700-7 3.700 1.300-7.700-5.700-5.500 7.900-1Z" fill="#ffd84d" stroke-width="2"/></g><g class="col"><path d="M112 14v12" fill="none"/><path d="M101 28c1 11 21 11 22 0l8 3-6 31 22 66c-21 10-49 10-70 0l22-66-6-31Z" fill="#a98bf0"/><g fill="#fff" stroke="none"><circle cx="100" cy="92" r="4"/><circle cx="120" cy="84" r="4"/><circle cx="113" cy="108" r="4"/><circle cx="92" cy="114" r="4"/><circle cx="133" cy="112" r="4"/></g><path d="M99 62h26" fill="none"/></g><g class="col"><path d="M180 14v14" fill="none"/><path d="M160 28h40l9 100h-22l-7-64-7 64h-22Z" fill="#5fa8f0"/><path d="M159 40h42M180 40v18" fill="none"/></g><g class="col"><path d="M239 14v26M226 62c0-28 26-28 26 0" fill="none"/><rect x="214" y="60" width="50" height="44" rx="11" fill="#ffc83d"/><path d="M214 76h50" fill="none"/><circle cx="239" cy="78" r="5" fill="#fff"/></g></g></svg></div>
   
   <input type="file" id="files" accept="image/*" multiple hidden>
   <div class="chips" id="cats"></div>
@@ -73,10 +73,10 @@ label{display:block;font-size:15px;font-weight:600}
 .form{display:grid;gap:14px;margin-bottom:26px}
 .look:nth-child(4n+1){--c:var(--c3)}.look:nth-child(4n+2){--c:var(--c4)}.look:nth-child(4n+3){--c:var(--c2)}.look:nth-child(4n){--c:var(--c6)}
 .looks{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:24px 18px;margin-top:14px}
-.collage{background:#fff;border:1px solid var(--rosa2);border-radius:18px;display:grid;place-items:center;padding:10px;height:360px;overflow:hidden}.plano{position:relative;height:100%;aspect-ratio:1;max-width:100%}.plano img{position:absolute;object-fit:contain;filter:drop-shadow(0 2px 5px #0002)}
-.look h3{margin:16px 0 6px}.lleva{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.lleva li{font-size:14px;padding:4px 11px;border-radius:20px;border:1px solid var(--rosa2);color:var(--soft)}.faltan{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--c4);display:grid;gap:10px;justify-items:start}.look p{font-size:15px}.look .row{margin-top:10px}
+.collage{background:#fff;border:6px solid var(--c,var(--c3));border-radius:30px;display:grid;place-items:center;padding:10px;height:360px;overflow:hidden}.plano{position:relative;height:100%;aspect-ratio:1;max-width:100%}.plano img{position:absolute;object-fit:contain;filter:drop-shadow(0 2px 5px #0002)}
+.look h3{margin:12px 0 4px}.look p{font-size:15px}.look .row{margin-top:10px}
 </style>
-  <div class="head" style="--c:var(--c3)"><div><h1>Outfits</h1><p>Dime a dónde vas y te armo el look con tu ropa</p></div><svg viewBox="0 0 190 150" aria-hidden="true"><g stroke="#4b2f8f" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"><path d="M56 34 30 52l12 22 9-5v36h42V69l9 5 12-22-26-18c-6 9-26 9-32 0Z" fill="#fff"/><path d="M51 82h42M51 92h42" stroke="#ff7fb0" stroke-width="5"/><path d="M48 107h48l12 40H36Z" fill="#ff7fb0"/><path d="M62 110l-6 34M82 110l6 34" fill="none"/><path d="M132 118c14 0 22 8 40 10 6 1 8 5 8 12h-52v-14Z" fill="#ffc83d"/><path d="m150 22 5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="#ffd84d"/><path d="m176 66 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#ffd84d" stroke-width="2.500"/><path d="m18 88 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#fff" stroke-width="2.500"/></g></svg></div>
+  <div class="head" style="--c:var(--c3)"><div><h1>Outfits</h1><p>Dime a dónde vas y armo algo lindo con tu ropa</p></div><svg viewBox="0 0 190 150" aria-hidden="true"><g stroke="#4b2f8f" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"><path d="M56 34 30 52l12 22 9-5v36h42V69l9 5 12-22-26-18c-6 9-26 9-32 0Z" fill="#fff"/><path d="M51 82h42M51 92h42" stroke="#ff7fb0" stroke-width="5"/><path d="M48 107h48l12 40H36Z" fill="#ff7fb0"/><path d="M62 110l-6 34M82 110l6 34" fill="none"/><path d="M132 118c14 0 22 8 40 10 6 1 8 5 8 12h-52v-14Z" fill="#ffc83d"/><path d="m150 22 5 13 13 5-13 5-5 13-5-13-13-5 13-5Z" fill="#ffd84d"/><path d="m176 66 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#ffd84d" stroke-width="2.500"/><path d="m18 88 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#fff" stroke-width="2.500"/></g></svg></div>
   <div class="form">
     <div class="chips" id="occ" aria-label="Ocasión"></div>
     <div class="chips" id="clima" aria-label="Clima"></div>
@@ -92,17 +92,17 @@ label{display:block;font-size:15px;font-weight:600}
 <section id="v-probador" hidden>
 <style>
 .prob{display:grid;gap:18px}@media(min-width:760px){.prob{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:start}}
-.esc{background:radial-gradient(120% 80% at 50% 20%,light-dark(#fffdfa,#3a2d31),light-dark(#eee4da,#221a1d));border-radius:20px;overflow:hidden;padding:10px;display:grid;place-items:center}
-#stage{position:relative;border-radius:20px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.esc{background:linear-gradient(var(--c2),var(--c1));border-radius:34px;padding:10px;display:grid;place-items:center}
+#stage{position:relative;overflow:hidden;border-radius:20px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 #stage>*{position:absolute}#fondo{inset:0;width:100%;height:100%}
-.capa{filter:drop-shadow(0 3px 5px #3b222640);cursor:grab;touch-action:none;-webkit-user-drag:none}.capa.sel{outline:1.5px dashed var(--rojo);outline-offset:3px}
+.capa{cursor:grab;touch-action:none;-webkit-user-drag:none}.capa.sel{outline:1.5px dashed var(--rojo);outline-offset:3px}
 .pt{width:44px;height:44px;min-height:0;margin:-22px;padding:0;touch-action:none;display:grid;place-items:center}.pt::before{content:"";width:14px;height:14px;border-radius:50%;background:#bd1743;border:2px solid #fff;box-shadow:0 0 0 1px #0004}
 .pt span{position:absolute;top:32px;font-size:13px;line-height:1;background:#fff;color:#231a1e;padding:2px 4px;border-radius:5px;white-space:nowrap;pointer-events:none}
 .panel{display:grid;gap:14px}.tira{display:flex;gap:8px;overflow-x:auto;padding:3px}
-.tira button{flex:none;width:80px;height:98px;padding:8px;border-radius:14px;background:#fff;box-shadow:inset 0 0 0 1px var(--rosa2)}.tira [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--rojo)}.tira img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.tira button{flex:none;width:80px;height:98px;padding:8px;border-radius:20px;background:var(--c,var(--c1))}.tira [aria-pressed=true]{box-shadow:inset 0 0 0 3px var(--rojo)}.tira img{width:100%;height:100%;object-fit:contain;pointer-events:none}
 .aj{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 12px;align-items:center}
 </style>
-  <div class="head" style="--c:var(--c2)"><div><h1>Probador</h1><p>Arma tu look y míralo por delante y por atrás</p><button class="pri" id="foto" data-i="camara">Subir mi foto</button></div><svg viewBox="0 0 170 150" aria-hidden="true"><g stroke="#1f4b85" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"><rect x="58" y="6" width="84" height="138" rx="42" fill="#fff"/><path d="M74 118c0-44 8-84 40-98" stroke="#cfe6ff" stroke-width="9" fill="none"/><path d="M92 52c4 6 14 6 18 0l9 4-4 22 14 46H73l14-46-4-22Z" fill="#ff7fb0"/><path d="M48 146h104" stroke-width="5"/><path d="m30 40 5 12 12 5-12 5-5 12-5-12-12-5 12-5Z" fill="#ffd84d"/><path d="m22 104 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#fff" stroke-width="2.500"/></g></svg></div>
+  <div class="head" style="--c:var(--c2)"><div><h1>Probador</h1><p>Viste al maniquí y gíralo con el dedo</p><button class="pri" id="foto" data-i="camara">Subir mi foto</button></div><svg viewBox="0 0 170 150" aria-hidden="true"><g stroke="#1f4b85" stroke-width="3.400" stroke-linejoin="round" stroke-linecap="round"><rect x="58" y="6" width="84" height="138" rx="42" fill="#fff"/><path d="M74 118c0-44 8-84 40-98" stroke="#cfe6ff" stroke-width="9" fill="none"/><path d="M92 52c4 6 14 6 18 0l9 4-4 22 14 46H73l14-46-4-22Z" fill="#ff7fb0"/><path d="M48 146h104" stroke-width="5"/><path d="m30 40 5 12 12 5-12 5-5 12-5-12-12-5 12-5Z" fill="#ffd84d"/><path d="m22 104 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z" fill="#fff" stroke-width="2.500"/></g></svg></div>
   <input type="file" id="fotofile" accept="image/*" hidden>
   <div class="prob">
     <div><div class="chips" id="modos" style="margin-bottom:10px"></div><div class="esc" id="esc"><div id="stage"></div><div id="caja3"></div></div>
@@ -145,9 +145,9 @@ label{display:block;font-size:15px;font-weight:600}
 </main>
 
 <style>
-nav{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(520px,calc(100% - 20px));background:var(--card);border-radius:22px;box-shadow:0 0 0 1px var(--rosa2),0 12px 30px #2e222626;display:flex;gap:4px;padding:6px;z-index:5}
-nav button{flex:1;flex-direction:column;gap:2px;min-height:54px;padding:4px;border-radius:17px;font-size:14px;line-height:1.1;color:var(--soft)}nav button::before{width:24px;height:24px}nav [aria-current=page]{background:var(--rosa);color:var(--rojo)}
-dialog{border:0;padding:22px;background:var(--bg);color:var(--ink);width:min(720px,100%);max-height:96dvh;border-radius:20px;overflow:auto}dialog::backdrop{background:#1a0f13a0}
+nav{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);width:min(520px,calc(100% - 20px));background:var(--card);border-radius:32px;box-shadow:0 0 0 1.5px var(--rosa2),0 10px 28px #7a1f4a2e;display:flex;gap:4px;padding:6px;z-index:5}
+nav button{flex:1;flex-direction:column;gap:2px;min-height:56px;padding:4px;border-radius:26px;font-size:14px;line-height:1.1;color:var(--soft)}nav button::before{width:24px;height:24px}nav [aria-current=page]{background:var(--rosa);color:var(--rojo)}
+dialog{border:0;padding:22px;background:var(--bg);color:var(--ink);width:min(720px,100%);max-height:96dvh;border-radius:34px;overflow:auto}dialog::backdrop{background:#1a0f13a0}
 dialog form{display:grid;gap:14px}#lupa{position:relative;height:min(52dvh,640px);overflow:hidden;border-radius:18px;touch-action:none;user-select:none;-webkit-user-select:none;background:var(--rosa)}#aro{position:absolute;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1.5px #bd1743;pointer-events:none}
 #lienzo{position:absolute;left:0;top:0;transform-origin:0 0;background:repeating-conic-gradient(#f3dfe5 0 25%,#fff 0 50%) 0/18px 18px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:13px 20px;border-radius:24px;font-weight:700;z-index:9;width:max-content;max-width:90vw;font-size:15px}
@@ -160,7 +160,7 @@ dialog form{display:grid;gap:14px}#lupa{position:relative;height:min(52dvh,640px
 .op b{display:block;margin-top:8px;text-align:center;border-radius:20px;padding:9px;font-weight:500;background:var(--rosa)}.op[aria-pressed=true] b{background:var(--rojo);color:var(--on)}.op[aria-pressed=true] img{opacity:.4}.op small{display:block;text-align:center;font-size:14px;color:var(--soft);padding-top:4px}
 #rep .pie,#mejd .pie{position:sticky;bottom:-20px;background:var(--bg);padding:12px 0 20px}
 </style>
-<style>.defo{background:#fff;border-radius:20px;height:min(46vh,380px);display:grid;place-items:center;padding:14px;margin:12px 0;overflow:hidden}.defo img{width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 3px 8px #0002)}#deeti{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}#deeti span{background:var(--c1);border-radius:20px;padding:7px 14px;font-weight:600;font-size:15px}#deeti span:nth-child(2n){background:var(--c4)}
+<style>.defo{background:#fff;border-radius:26px;height:min(46vh,380px);display:grid;place-items:center;padding:14px;margin:12px 0;overflow:hidden}.defo img{width:100%;height:100%;min-height:0;object-fit:contain;filter:drop-shadow(0 3px 8px #0002)}#deeti{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}#deeti span{background:var(--c1);border-radius:20px;padding:7px 14px;font-weight:600;font-size:15px}#deeti span:nth-child(2n){background:var(--c4)}
 .mjp .op span{background:#fff;box-shadow:inset 0 0 0 1.5px var(--rosa2)}.mjp .op[aria-pressed=true] img{opacity:1}.mjp .op[aria-pressed=true] span{box-shadow:inset 0 0 0 3px var(--rojo)}.mjp .dos{grid-template-columns:1fr 1fr}.mjp .op{display:block;width:100%}.mjp .op span{height:230px}
 #freal textarea{width:100%;height:150px;border:1.5px solid var(--rosa2);border-radius:18px;padding:12px;background:var(--bg);color:inherit;font:inherit;font-size:16px}#freal ol{padding-left:22px;display:grid;gap:12px;margin:12px 0}</style>
 <dialog id="det" aria-labelledby="det-t"><h2 id="det-t" tabindex="-1" autofocus style="outline:0">Prenda detectada</h2><div class="defo" id="defoto"></div><div id="deeti"></div><label>Nombre<input type="text" id="denom" maxlength="60"></label><div class="row" style="margin-top:14px"><button class="pri" id="deok" data-i="corazon">Está bien</button><button class="sec" id="depr" data-i="espejo">Probármela</button><button class="txt" id="deed" data-i="borrador">Corregir</button></div></dialog>
@@ -196,8 +196,7 @@ dialog form{display:grid;gap:14px}#lupa{position:relative;height:min(52dvh,640px
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.121.0/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
-<script src="reconoce.js?v=5"></script>
-<script src="estilo.js?v=5"></script>
-<script src="nube.js?v=5"></script>
+<script src="reconoce.js?v=4"></script>
+<script src="nube.js?v=4"></script>
 </body>
 </html>

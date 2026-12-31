@@ -94,9 +94,9 @@ async function mira(c,m){const w=c.width,h=c.height,d=c.data;let x0=w,x1=0,y0=h,
  const n=224,S=Math.max(x1-x0+1,y1-y0+1)*1.1,ox=(x0+x1+1-S)/2,oy=(y0+y1+1-S)/2,k=S/n,x=new Float32Array(3*n*n);
  for(let v=0;v<n;v++)for(let u=0;u<n;u++){let r=0,g=0,b=0,t=0;const e=Math.max(1,Math.ceil(k));for(let q=0;q<e;q++)for(let z=0;z<e;z++){const X=Math.floor(ox+(u+(z+.5)/e)*k),Y=Math.floor(oy+(v+(q+.5)/e)*k),i=Y*w+X;t++;if(X<0||Y<0||X>=w||Y>=h||m[i]<100){r+=255;g+=255;b+=255}else{r+=d[i*4];g+=d[i*4+1];b+=d[i*4+2]}}const i=v*n+u;x[i]=r/t/127.5-1;x[n*n+i]=g/t/127.5-1;x[2*n*n+i]=b/t/127.5-1}
  return await corre('ojo',x,[1,3,n,n],90000)}
-async function nombra(c,m,solo){const C=colores(c,m),v=await mira(c,m),E=vectores();let s=0;for(const z of v)s+=z*z;s=Math.sqrt(s);const P=E.map(e=>{let t=0;for(let k=0;k<768;k++)t+=e[k]*v[k];return t/s});
- const nt=T.length,tipo=P.slice(0,nt).map((p,i)=>[p,i]).filter(([,i])=>!solo||T[i][1]===solo).sort((a,b)=>b[0]-a[0]),[nom,cat,g,abriga,largo,lugar]=T[tipo[0][1]],es=P.slice(nt,nt+9),mg=P.slice(nt+9);
- let e=es.indexOf(Math.max(...es));if(es[e]-es[0]<(e===5?.03:.012))e=0;const ma=mg.indexOf(Math.max(...mg));
+async function nombra(c,m){const C=colores(c,m),v=await mira(c,m),E=vectores();let s=0;for(const z of v)s+=z*z;s=Math.sqrt(s);const P=E.map(e=>{let t=0;for(let k=0;k<768;k++)t+=e[k]*v[k];return t/s});
+ const nt=T.length,tipo=P.slice(0,nt).map((p,i)=>[p,i]).sort((a,b)=>b[0]-a[0]),[nom,cat,g,abriga,largo,lugar]=T[tipo[0][1]],es=P.slice(nt,nt+9),mg=P.slice(nt+9);
+ let e=es.indexOf(Math.max(...es));if(es[e]-es[0]<.012)e=0;const ma=mg.indexOf(Math.max(...mg));
  let L=C.filter(([,p],i)=>!i||p>.16).slice(0,3).map(x=>x[0]);const jean=nom==='Jeans'||nom==='Chaqueta de jean',varios=e===3&&C[0][1]<.45;
  const color=concuerda(L[0],g),conM=['arriba','vestido'].includes(cat)&&!/tirantes|halter|strapless|Dividí|Bralette/.test(nom);
  const nombre=[nom,varios?'':color,EST[e]].filter(Boolean).join(' ');
