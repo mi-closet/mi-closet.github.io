@@ -68,7 +68,7 @@ const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const wait=(p,ms)=>Promise.race([p,new Promise(r=>setTimeout(r,ms,null))]);
 const pic=id=>el('img',{crossOrigin:'anonymous',alt:'',loading:'lazy',draggable:false,src:src(id)});
 // Cada zona conserva sus <img>: volver a dibujar la lista no pide otra vez las fotos (el iPad se saturaba y dejaba de responder).
-const fijas=new Map(),fija=(zona,g)=>{const k=zona+g.id,v=vista(g),f=fijas.get(k);if(f?.v===v&&!(f.i.complete&&!f.i.naturalWidth))return f.i;const i=pic(v);if(zona==='c')i.loading='eager';fijas.set(k,{v,i});return i};
+const fijas=new Map(),fija=(zona,g)=>{const k=zona+g.id,v=sinCorte(g)?'espera':vista(g),f=fijas.get(k);if(f?.v===v&&!(f.i.complete&&!f.i.naturalWidth))return f.i;const i=pic(v);if(zona==='c')i.loading='eager';if(v==='espera')i.classList.add('espera');else if(g.imgv&&v===g.img)i.onerror=()=>{const y=by(g.id);if(navigator.onLine&&y?.rec&&y.img===v&&y.imgv){delete y.imgv;pintaG();sube()}};fijas.set(k,{v,i});return i};
 const enPantalla=g=>{if(g.atras)return null;const f=fijas.get('c'+g.id);return f&&f.v===vista(g)&&f.i.complete&&f.i.naturalWidth?f.i:null};
 const use=n=>C?.use?C.use(n).catch(()=>null):Promise.resolve(null);
 /* De quién es el clóset: la dueña de esta copia guarda en su cuenta; cualquier otra persona usa uno propio, guardado en su aparato. */
@@ -100,13 +100,17 @@ const cola=new Map();let fallo='',enCurso=false,persiste=true;
 const anota=()=>{try{localStorage.setItem(clave('cola'),JSON.stringify([...cola]));persiste=true}catch(x){persiste=false}};
 const junta=a=>{const b=a.filter(x=>!cola.get(x.id)?.borrar).map(x=>cola.get(x.id)||x);for(const[k,v]of cola)if(!v.borrar&&!b.some(x=>x.id===k))b.push(v);return b.sort((x,y)=>y.creado-x.creado)};
 const vista=g=>g.rec&&local.has('r'+g.rec.v)?'r'+g.rec.v:g.img;
+// g.imgv dice a qué recorte corresponde g.img. Si no coincide, esa foto es vieja: se prepara la buena y mientras tanto no se muestra.
+const sinCorte=g=>!!g.rec&&!local.has('r'+g.rec.v)&&g.imgv!==g.rec.v&&!malas.has(g.rec.v),haciendo=new Map();let fila=Promise.resolve();
+local.set('espera',{url:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' width='100' height='100'%3E%3Cpath d='M43 39c0-5 3-9 8-9s8 4 8 8c0 7-9 7-9 14L25 67c-4 3-2 8 2 8h46c4 0 6-5 2-8L50 52' fill='none' stroke='%23dcc9c3' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"});
+function prep(g){if(!sinCorte(g))return Promise.resolve();const v=g.rec.v;let p=haciendo.get(v);if(!p){p=fila.then(async()=>{for(let n=0;;n++)try{const b=await leeIdb(v);if(b)pone(g,b,1);else await rehace(g);return}catch(x){if(n){malas.add(v);console.warn('rehacer',x);return}await pausa(1500)}}).finally(()=>haciendo.delete(v));haciendo.set(v,p);fila=p}return p}
 async function put(col,o){const{id,...d}=o;if(col==='closet'){if(db||!listo){cola.set(id,JSON.parse(JSON.stringify(o)));anota()}const i=closet.findIndex(x=>x.id===id);i<0?closet.unshift(o):closet[i]=o;envia();return}
   if(db)await limite(db.doc(col+'/'+id).set(d),20000,'guardar');const i=saved.findIndex(x=>x.id===id);i<0?saved.unshift(o):saved[i]=o}
 async function del(col,id){if(col!=='closet'){if(db)await limite(db.doc(col+'/'+id).delete(),20000,'eliminar');saved=saved.filter(x=>x.id!==id);return}
   const g=by(id);if(!g)return;closet=closet.filter(x=>x.id!==id);const usa=new Set(closet.flatMap(x=>[x.img,x.orig,x.tras?.orig]));if(db||!listo){cola.set(id,{borrar:[g.img,g.orig,g.tras?.orig].filter(x=>x&&!usa.has(x))});anota()}envia()}
 async function envia(){if(enCurso)return;if(!db)return;enCurso=true;
   try{while(cola.size){const[id,o]=[...cola].find(([,x])=>x.borrar)||cola.entries().next().value,{id:_,...d}=o,D=db.doc('closet/'+id);await limite(o.borrar?D.delete():D.set(d),20000,'guardar');o.borrar?.forEach(rm);if(cola.get(id)===o){cola.delete(id);anota()}}
-    fallo=''}
+    fallo='';while(viejas.length)rm(viejas.pop())}
   catch(x){console.warn('enviar',x);fallo=causa(x)}
   finally{enCurso=false;pendiente()}
   if(cola.size&&!fallo)envia();else sube()}
@@ -114,9 +118,11 @@ async function envia(){if(enCurso)return;if(!db)return;enCurso=true;
 const idb=new Promise(r=>{try{const q=indexedDB.open('mi-closet',1);q.onupgradeneeded=()=>q.result.createObjectStore('cortes');q.onsuccess=()=>r(q.result);q.onerror=q.onblocked=()=>r(null);setTimeout(()=>r(null),3000)}catch(x){r(null)}});
 const guardaIdb=async(k,b)=>{try{const a=await b.arrayBuffer(),d=await idb;d?.transaction('cortes','readwrite').objectStore('cortes').put({a,t:b.type},'2'+k)}catch(x){}};
 const leeIdb=async k=>{const d=await idb;if(!d)return;return limite(new Promise(r=>{try{const q=d.transaction('cortes').objectStore('cortes').get('2'+k);q.onsuccess=()=>r(q.result&&new Blob([q.result.a],{type:q.result.t}));q.onerror=()=>r()}catch(x){r()}}),4000,'idb').catch(()=>{})};
-let subiendo=false;const malas=new Set();
+let subiendo=false;const malas=new Set(),viejas=[];
 async function sube(){if(subiendo||!db)return;subiendo=true;
-  try{for(const g of closet.flatMap(g=>g.tras?[g,g.tras]:[g]).filter(g=>g.rec&&!local.has('r'+g.rec.v)&&!malas.has(g.rec.v))){while(E)await pausa(500);try{const b=await leeIdb(g.rec.v);if(b)pone(g,b,1);else await rehace(g);pintaG()}catch(x){malas.add(g.rec.v);console.warn('rehacer',x)}}
+  try{for(const g of closet.flatMap(g=>g.tras?[g,g.tras]:[g]).filter(sinCorte)){while(E)await pausa(500);await prep(g);pintaG()}
+    // El recorte terminado se guarda en la cuenta: así se ve igual en cualquier aparato y al volver a poner el ícono.
+    if(window.NUBE)for(const{id}of [...closet]){const g=by(id),v=g?.rec?.v,b=v&&g.imgv!==v&&local.get('r'+v)?.blob;if(!b)continue;while(E||MJ)await pausa(500);let n;try{n=await up(b)}catch(x){console.warn('guardar recorte',x);break}while(E||MJ)await pausa(500);const y=by(id);if(y?.rec?.v!==v){rm(n);continue}const a=y.img;if(a&&a!==y.orig&&!closet.some(x=>x.id!==id&&(x.img===a||x.orig===a)))viejas.push(a);await put('closet',{...y,img:n,imgv:v});await pausa(60)}
     // Deja las fotos originales listas, de una en una, para que abrir una prenda no dependa de la red.
     for(const g of [...closet]){if(listas.has(g.orig)||visita)continue;while(E)await pausa(500);try{const i=await limite(carga(NUBE.url(g.orig)),16000,'foto');listas.set(g.orig,legible(i));if(!firmas[g.orig])firmas[g.orig]=firma(i,i.naturalWidth,i.naturalHeight)}catch(x){}await pausa(60)}}
   finally{subiendo=false}}
@@ -211,7 +217,7 @@ $('files').onchange=async e=>{let fs=[...e.target.files];e.target.value='';if(!f
   if(last&&fs.length===1){if(sinIA)edit(last);else if(window.RECO&&!dobles)detecta(last)}};
 // Lo que se reconoció, para confirmarlo o corregirlo.
 let DE=null;
-function detecta(g){DE=g.id;const i=pic(vista(g));i.loading='eager';i.alt=g.nombre;$('defoto').replaceChildren(i);$('denom').value=g.nombre;
+function detecta(g){DE=g.id;const i=pic(sinCorte(g)?'espera':vista(g));i.loading='eager';i.alt=g.nombre;$('defoto').replaceChildren(i);$('denom').value=g.nombre;
   $('deeti').replaceChildren(...[CATS[g.cat],...g.colores,...g.detalle.split(', ').slice(1)].filter((x,k,a)=>x&&a.indexOf(x)===k).slice(0,6).map(t=>el('span',{textContent:t})));if(!$('det').open)$('det').showModal()}
 const cierraD=async()=>{const g=by(DE),n=$('denom').value.trim();$('det').close();if(g&&n&&n!==g.nombre){await put('closet',{...g,nombre:n.slice(0,60)});render()}return by(DE)};
 $('deok').onclick=cierraD;$('deed').onclick=async()=>{const g=await cierraD();if(g)edit(g)};$('depr').onclick=async()=>{const g=await cierraD();if(!g)return;if(!s.puesto.includes(g.id))poner(g);tab('probador');scrollTo(0,0)};
@@ -245,7 +251,7 @@ $('repb').onclick=async()=>{const yo=++buscando;marcas=new Set();grupos=[];$('rl
   const N=new Map();for(const g of closet)if(!usados.has(g.id)){const k=g.cat+llano(g.nombre);N.set(k,[...N.get(k)||[],g])}
   for(const k of N.values())if(k.length>1&&llano(k[0].nombre)!=='prenda nueva')grupos.push({t:'nombre',ids:orden(k).map(x=>x.id)});
   const n=grupos.filter(g=>g.t==='igual').length;$('rest').textContent=(n?`Encontré ${n===1?'1 prenda repetida':n+' prendas repetidas'}. Ya marqué las copias; toca cualquiera para cambiarla.`:'No hay prendas con la misma foto.')+(mal?` No pude revisar ${mal} porque su foto no cargó.`:'');pintaR()};
-function pintaR(){$('rlista').replaceChildren(...grupos.map(q=>{const L=q.ids.map(by).filter(Boolean);if(L.length<2)return'';return el('section',{className:'par'},el('h3',{textContent:L[0].nombre}),el('p',{className:'soft',textContent:q.t==='igual'?'Es la misma foto.':'Tienen el mismo nombre, pero otra foto. Compáralas antes de borrar.'}),el('div',{className:'dos'},...L.map(g=>{const m=marcas.has(g.id),i=pic(vista(g));i.loading='eager';i.alt=g.nombre;return el('button',{type:'button',className:'op',ariaPressed:m,onclick(){if(m)marcas.delete(g.id);else if(L.filter(x=>!marcas.has(x.id)).length<2){toast('Deja al menos una de cada grupo.');return}else marcas.add(g.id);pintaR()}},el('span',{},i),el('b',{textContent:m?'Se borra':'Se queda'}),el('small',{textContent:'Agregada '+new Date(g.creado).toLocaleString('es',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}))})))}));
+function pintaR(){$('rlista').replaceChildren(...grupos.map(q=>{const L=q.ids.map(by).filter(Boolean);if(L.length<2)return'';return el('section',{className:'par'},el('h3',{textContent:L[0].nombre}),el('p',{className:'soft',textContent:q.t==='igual'?'Es la misma foto.':'Tienen el mismo nombre, pero otra foto. Compáralas antes de borrar.'}),el('div',{className:'dos'},...L.map(g=>{const m=marcas.has(g.id),i=pic(sinCorte(g)?'espera':vista(g));i.loading='eager';i.alt=g.nombre;return el('button',{type:'button',className:'op',ariaPressed:m,onclick(){if(m)marcas.delete(g.id);else if(L.filter(x=>!marcas.has(x.id)).length<2){toast('Deja al menos una de cada grupo.');return}else marcas.add(g.id);pintaR()}},el('span',{},i),el('b',{textContent:m?'Se borra':'Se queda'}),el('small',{textContent:'Agregada '+new Date(g.creado).toLocaleString('es',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}))})))}));
   const n=marcas.size;$('rok').hidden=!n;$('rok').textContent=n===1?'Eliminar 1 prenda':`Eliminar ${n} prendas`;delete $('rok').dataset.si}
 $('rok').onclick=async()=>{const B=$('rok'),n=marcas.size;if(!B.dataset.si){B.dataset.si=1;B.textContent=n===1?'Sí, eliminar 1 prenda':`Sí, eliminar ${n} prendas`;return}
   // Los outfits que usaban una copia pasan a usar la prenda que se queda.
@@ -264,7 +270,7 @@ const MV=g=>g.cat==='accesorio'?3:2,porM=()=>window.RECO?closet.filter(g=>g.mej!
 let MJ=null;
 $('mejb').onclick=async()=>{const yo=MJ={L:[],para:0},T=porM();$('mejl').replaceChildren();$('mejok').hidden=true;$('mejp').hidden=false;$('mejx').textContent='Cerrar';$('mejd').showModal();
   let mal=0,seg=0;for(const[i,{id}]of T.entries()){if(yo.para||yo!==MJ)break;$('mejt').textContent=`Mejorando ${i+1} de ${T.length}. Puedes parar cuando quieras.`;await pausa(30);
-    try{const g=by(id);if(!g)continue;const c=pix(await shrink(await trae(g.orig),1100)),v=await recorte(g,c),cut=await recorta(c,null);if(yo!==MJ)return;if(cut.modo!=='ia'){mal++;if(++seg>3&&!yo.L.length)break;continue}seg=0;
+    try{const g=by(id);if(!g)continue;await prep(g);const c=pix(await shrink(await trae(g.orig),1100)),v=await recorte(g,c),cut=await recorta(c,null);if(yo!==MJ)return;if(cut.modo!=='ia'){mal++;if(++seg>3&&!yo.L.length)break;continue}seg=0;
       let u=0,n=0;for(let k=0;k<v.length;k++){const a=v[k]>100,b=cut.m[k]>100;u+=a||b;n+=a&&b}
       let q=null;if(g.nombre==='Prenda nueva')try{q=await quees(c,cut)}catch(x){console.warn(x)}
       if(g.cat==='accesorio'&&!q&&RECO.vacia)cut.m=RECO.vacia(c,cut.m);const hu=await boca(c,cut.m,{...g,...(q||{})}),pl=g.plancha??PLA,t=plancha(c,cut.m,pl,g.luz||0,cut.bal),k=await crop(t,cut.m);suelto(c,t);if(yo!==MJ)return;
@@ -357,7 +363,7 @@ async function guardaE(cierra){const me=E,B=$('eok');if(!me||B.disabled||me.sube
   if(me.dirty&&me.m&&share(me.m)<.005){est('No queda nada de la prenda. Usa Recuperar o Deshacer.');return false}
   B.disabled=true;B.textContent='Guardando…';est('Preparando la imagen…');await new Promise(r=>setTimeout(r,40));
   try{let old,oldO;if(me.dirty&&me.m){if(!me.hecha){if(me.falta)alisa(me);me.hecha=await crop(me.r,me.m)}const k=me.hecha;
-      if(me.nueva&&!at){est('Subiendo la foto nueva…');oldO=g.orig;g.orig=me.oid||=await up(me.nueva);old=g.img;g.img=me.iid||=await up(k.blob);delete g.rec}
+      if(me.nueva&&!at){est('Subiendo la foto nueva…');oldO=g.orig;g.orig=me.oid||=await up(me.nueva);old=g.img;g.img=me.iid||=await up(k.blob);delete g.rec;delete g.imgv}
       else{if(me.nueva){oldO=g.orig;g.orig=g.img=me.oid||=await up(me.nueva)}g.rec=cod(me.m,me.c.width,me.c.height);pone(g,k.blob)}
       Object.assign(g,{w:k.w,h:k.h,box:k.box,modo:me.modo,tol:me.tol});if(me.pl||me.lz||g.plancha!==undefined)Object.assign(g,{plancha:me.pl,luz:me.lz});g.bal=me.bal||null;g.mej=MV(g);if(me.nueva)delete g.cuello}
     if(at)base.tras=g;await put('closet',base);if(old)rm(old);if(oldO)rm(oldO);est('');if(E===me)me.dirty=false;if(cierra){if(E===me)$('dlg').close();render();toast(base.nombre+' guardada')}return true}
@@ -387,7 +393,7 @@ Responde SOLO JSON: {"outfits":[{"prendas":["p1"],"titulo":"2 a 4 palabras","por
 $('crear').onclick=crear;
 const con=(i,p)=>{const b=el('button',p);b.dataset.i=i;return b};
 // Medidas de cada foto, para armar el collage con proporciones reales.
-const medidas=new Map();async function mideG(g){const k=vista(g)+g.cat+g.nombre;let m=medidas.get(k);if(!m){const i=enPantalla(g)||await trae(vista(g));m={m:LOOK.mide(i,g),as:i.naturalWidth/i.naturalHeight};medidas.set(k,m)}return m}
+const medidas=new Map();async function mideG(g){await prep(g);const k=vista(g)+g.cat+g.nombre;let m=medidas.get(k);if(!m){const i=enPantalla(g)||await trae(vista(g));m={m:LOOK.mide(i,g),as:i.naturalWidth/i.naturalHeight};medidas.set(k,m)}return m}
 const altoL=ids=>{const L=ids.map(by).filter(Boolean);return L.length>4?440:L.length<3?380:400};
 async function cajas(ids){const P=[];for(const g of ids.map(by).filter(Boolean))try{P.push({g,...await mideG(g)})}catch(x){console.warn('collage',g.nombre,x)}return LOOK.collage(P,altoL(ids))}
 // Collage de moda con las fotos reales, sin tocar sus colores ni su diseño.
@@ -474,7 +480,7 @@ let dim=[300,600];
 const pose=()=>conF()?foto.p:MANI;
 // Look: la foto entera de cada prenda sobre el maniquí de costura, de frente o de espalda.
 let verA=false,turnoL=0;const piezas=new Map(),abL=g=>g.toda??(g.cat==='abrigo'||enc(g)?s.puesto.some(i=>i!==g.id&&torso(by(i))&&!enc(by(i))):abierta(g));
-async function pieza(g){const f=usaT(g)&&verA,v=verA&&conT(g)?(f?'f':g.espalda==='igual'?'n':'e'):conT(g)&&g.cat!=='abajo'&&abL(g)?'o':'n';
+async function pieza(g){await prep(g);const f=usaT(g)&&verA,v=verA&&conT(g)?(f?'f':g.espalda==='igual'?'n':'e'):conT(g)&&g.cat!=='abajo'&&abL(g)?'o':'n';
   if(f){const t=g.tras;if(t.rec&&!local.has('r'+t.rec.v)){const b=await leeIdb(t.rec.v);if(b)pone(t,b,1);else await rehace(t)}}
   const pol=v!=='e'&&!f&&g.cuello?con3(g).cuello:null,k=[v,vista(f?g.tras:g),g.cat,g.nombre,pol?pol.length+'_'+pol[0]:''].join('|'),y=piezas.get(k);if(y){piezas.delete(k);piezas.set(k,y);return y}
   const i=(!f&&enPantalla(g))||await trae(vista(f?g.tras:g)),as=i.naturalWidth/i.naturalHeight,m=LOOK.mide(i,g),o={m:v==='e'?{...m,cx:1-m.cx}:m,as,ab:v==='o'?(pol?.13:.24):0,url:i.src};
@@ -497,7 +503,7 @@ const guion=(u,ms)=>new Promise((ok,no)=>{const e=el('script',{src:u});const t=s
 const abre3=()=>carga3??=(async()=>{if(!window.THREE)await guion('https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',15000).catch(()=>guion('https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',20000));if(!window.Prob3D)await guion('prob3d-6.js',15000).catch(()=>guion('prob3d-6.js?r',15000));P3=new Prob3D($('caja3'));P3.alTocar=id=>{if(by(id)){sel=id;ajustes()}};P3.alParar=()=>{$('auto').ariaPressed=false};P3.perdido=()=>{P3.c.remove();P3=null;carga3=null;if(s.tab==='probador')prob()}})();
 async function tres(){const yo=++turno3;try{if(!P3){$('pmsg').textContent='Preparando el maniquí 3D…';await abre3()}}catch(x){console.error(x);if(yo!==turno3)return;carga3=null;falla3=true;s.modo='look';prob();$('pmsg').textContent='No se pudo abrir el maniquí 3D. Mientras tanto usa este; se intentará otra vez al volver a abrir la app.';return}
   if(yo!==turno3||s.tab!=='probador'||!es3())return;const W=$('esc').clientWidth-20;if(W>40)P3.mide(W,Math.round(Math.max(380,Math.min(innerHeight*.66,W*1.5))));
-  const O={abajo:0,arriba:1,vestido:1,abrigo:3,zapatos:4,accesorio:5},L=[],F=[];for(const g of s.puesto.map(by).filter(Boolean).sort((a,b)=>O[a.cat]-O[b.cat]))try{const k=vista(g);const x={g:con3(g),k,im:await trae(k)};if(usaT(g))try{const t=g.tras;if(t.rec&&!local.has('r'+t.rec.v)){const b=await leeIdb(t.rec.v);if(b)pone(t,b,1);else await rehace(t)}x.kt=vista(t);x.at=await trae(x.kt)}catch(z){console.warn('atras',z)}else if(g.espalda!=='igual')x.g.espalda='tela';L.push(x)}catch(x){F.push(g)}
+  const O={abajo:0,arriba:1,vestido:1,abrigo:3,zapatos:4,accesorio:5},L=[],F=[];for(const g of s.puesto.map(by).filter(Boolean).sort((a,b)=>O[a.cat]-O[b.cat]))try{await prep(g);const k=vista(g);const x={g:con3(g),k,im:await trae(k)};if(usaT(g))try{const t=g.tras;if(t.rec&&!local.has('r'+t.rec.v)){const b=await leeIdb(t.rec.v);if(b)pone(t,b,1);else await rehace(t)}x.kt=vista(t);x.at=await trae(x.kt)}catch(z){console.warn('atras',z)}else if(g.espalda!=='igual')x.g.espalda='tela';L.push(x)}catch(x){F.push(g)}
   if(yo!==turno3||!P3)return;const mal=P3.viste(L);mensaje3([...F,...mal]);pAI.then(async()=>{for(const{g}of L)await cuello(by(g.id)||g)})}
 const mensaje3=m=>{$('pmsg').textContent=m.length?'No se pudo poner: '+m.map(g=>g.nombre).join(', ')+'.':!closet.length?'Agrega ropa en tu clóset para probártela.':s.puesto.length?'Arrastra para girar y abre dos dedos para acercar. Toca una prenda puesta para ajustarla, abrirle los botones o cambiarla de capa.':'Toca una prenda para ponérsela al maniquí.'};
 document.querySelectorAll('#giros [data-a]').forEach(b=>b.onclick=()=>{if(!es3()){verA=+b.dataset.a>3;prob();return}$('auto').ariaPressed=false;P3?.ve(+b.dataset.a)});
@@ -557,7 +563,7 @@ function chips(id,list,v,f){$(id).replaceChildren(...list.map(([k,t])=>{const b=
 const fichas=new Map();
 function ficha(g){let f=fichas.get(g.id);if(!f){f={b:el('button',{type:'button',className:'prenda'}),s:el('span'),t:el('b')};f.b.append(f.s,f.t);fichas.set(g.id,f)}f.b.onclick=()=>edit(by(g.id)||g);const i=fija('c',g);if(f.s.firstChild!==i)f.s.replaceChildren(i);if(f.t.textContent!==g.nombre)f.t.textContent=g.nombre;f.b.dataset.i=g.cat;f.b.style.setProperty('--c',`var(--c${COL[g.cat]||1})`);return f.b}
 function acomoda(caja,L){L.forEach((n,k)=>{if(caja.children[k]!==n)caja.insertBefore(n,caja.children[k]||null)});while(caja.children.length>L.length)caja.lastElementChild.remove()}
-function grid(){chips('cats',[['','Todo'],...Object.entries(CATS)],s.cat,v=>{s.cat=v;grid()});$('cats').hidden=!closet.length;$('pt-w').hidden=closet.length<2&&!planchando;$('ptodo').hidden=!planchando&&!sinP().length;$('mejb').hidden=!porM().length;$('vacio').hidden=!!(closet.length||pend.length)||!listo;$('cuenta').textContent=closet.length?`${closet.length} ${closet.length===1?'prenda':'prendas'}${saved.length?` y ${saved.length} ${saved.length===1?'outfit guardado':'outfits guardados'}`:' listas para combinar'}`:'Toda tu ropa en un solo lugar';const L=closet.filter(g=>!s.cat||g.cat===s.cat);
+function grid(){chips('cats',[['','Todo'],...Object.entries(CATS)],s.cat,v=>{s.cat=v;grid()});$('cats').hidden=!closet.length;$('pt-w').hidden=closet.length<2&&!planchando;$('ptodo').hidden=!planchando&&!sinP().length;$('mejb').hidden=!porM().length;$('vacio').hidden=!!(closet.length||pend.length)||!listo;const nf=closet.filter(sinCorte).length;$('cuenta').textContent=nf?`Preparando tu ropa en este aparato: ${nf===1?'falta 1 prenda':'faltan '+nf+' prendas'}`:closet.length?`${closet.length} ${closet.length===1?'prenda':'prendas'}${saved.length?` y ${saved.length} ${saved.length===1?'outfit guardado':'outfits guardados'}`:' listas para combinar'}`:'Toda tu ropa en un solo lugar';const L=closet.filter(g=>!s.cat||g.cat===s.cat);
   acomoda($('grid'),[...pend.map(()=>el('div',{className:'prenda wait'},el('span',{textContent:'Analizando…'}))),...L.map(ficha),...(listo&&closet.length&&!L.length&&!pend.length?[el('div',{className:'nada'},el('p',{textContent:s.cat==='zapatos'?'Todavía no tienes zapatos. Pon el par junto, de lado o visto desde arriba, sobre un fondo liso.':'Aún no tienes prendas de este tipo.'}),con('mas',{className:'pri',textContent:s.cat==='zapatos'?'Agregar zapatos':'Agregar '+CATS[s.cat].toLowerCase(),onclick(){pideCat(s.cat)}}))]:[])])}
 const enc=g=>!!window.ESTILO&&ESTILO.capa(g);
 function outs(){if(!OCC.includes(s.occ))s.occ=OCC[0];chips('occ',OCC.map(x=>[x,x]),s.occ,v=>{s.occ=v;outs()});chips('clima',CLI.map(x=>[x,x]),s.clima,v=>{s.clima=v;outs()});const c=s.con||={capa:1,zapatos:1,accesorio:1};chips('con',[['capa','Chompa o saco'],['zapatos','Zapatos'],['accesorio','Accesorios']],null,k=>{c[k]=c[k]?0:1;outs()});[...$('con').children].forEach((b,i)=>b.ariaPressed=!!c[['capa','zapatos','accesorio'][i]])}
