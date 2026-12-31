@@ -185,6 +185,18 @@ function conversa(txt,{closet,puesto,occ,clima}){const t=' '+llano(txt).replace(
   return{t:ini+(fz||fa?` Todavía no tienes ${lista([fz&&'zapatos',fa&&'accesorios'].filter(Boolean))} en tu clóset; si los agregas, te los incluyo.`:'')+(fc?' No encontré chompas ni sacos con ese nombre: revisa que estén reconocidos en Clóset.':''),L:L.map(({porque,...x})=>({...x,porque}))}}
 // Qué zapatos le irían a un outfit que todavía no tiene.
 function faltaZ(L,occ){const F=L.map(lee),m=COMUN[occ]||2,osc=F.some(f=>f.C?.n==='negro'),t=occ==='Deporte'?'unos deportivos':m>2.7?'unos tacones':m>2.2?'unos botines o mocasines':'unos tenis';return`${t} en ${osc?'negro o blanco':F.some(f=>['café','beige'].includes(f.C?.n))?'beige o café':'blanco o nude'}`}
+// Combina esta prenda: varios looks con la misma prenda fija, repartidos por estilo y sin repetir ninguno.
+// e: memoria de lo ya mostrado {claves:Set, hechos:Set}. Solo usa prendas del clóset.
+const PLAN=[['Universidad','Universitario'],['Salida casual','Casual'],['Cita','Para salir'],['Evento formal','Formal'],['Fiesta','Para salir']];
+function combina(closet,id,o={}){const g=closet.find(x=>x.id===id),e=o.e||{claves:new Set(),hechos:new Set()},n=o.n||8,R=[],no=[];if(!g)return{R,no};const f=lee(g);
+  // Un estilo que no le queda a la prenda se dice, no se fuerza.
+  const cabe=k=>{const n=f.n;if(k==='Evento formal')return f.tex!=='jean'&&f.f>=1.9&&!/cargo|camiseta|short|legg|jogger|capucha|buzo|deportiv|tenis|gorra|mochila|sudadera/.test(n);if(k==='Cita'||k==='Fiesta')return f.f>=1.3&&!/jogger|buzo|sudadera|deportiva/.test(n);return f.f<3.3||g.cat!=='vestido'};
+  const P=PLAN.filter(([k,t])=>{const c=cabe(k);if(!c&&!no.includes(t))no.push(t);return c});if(!P.length)P.push(PLAN[1]);const por={};let seco=0;
+  for(let v=0;v<16&&R.length<n&&seco<P.length*2;v++){const[occ,estilo]=P[v%P.length],L=arma(closet,{occ,clima:o.clima||'Templado',fija:id,n:2,con:{capa:1,zapatos:1,accesorio:1},hechos:e.hechos});let k=0;
+    for(const l of L){if(R.length>=n||k>=2)break;const it=l.ids.map(i=>closet.find(x=>x.id===i)).filter(Boolean);if(!l.ids.includes(id))continue;const c=clave(it.filter(x=>x.cat!=='accesorio'||x.id===id)),bs='b'+clave(it.filter(x=>['arriba','abajo','vestido'].includes(x.cat)&&x!==capaDe(it)));if(e.claves.has(c)||v<P.length*2&&e.claves.has(bs)&&bs!=='b'+id)continue;if(it.length<2)continue;
+      const top=it.filter(x=>['arriba','abajo','vestido'].includes(x.cat)&&x!==capaDe(it)),[a,b]=top.map(lee);if(b&&a.C&&b.C&&par(a,b)[0]<3)continue;
+      e.claves.add(c);e.claves.add(bs);k++;por[estilo]=(por[estilo]||0)+1;R.push({...l,occ,estilo,fija:id})}seco=k||v<P.length*2?0:seco+1}
+  const O=['Universitario','Casual','Para salir','Formal'];R.sort((a,b)=>O.indexOf(a.estilo)-O.indexOf(b.estilo));return{R,no:no.filter(t=>!R.some(r=>r.estilo===t))}}
 // Mejor reemplazo para una pieza, sin romper el conjunto. salta: las que ya se mostraron.
 function cambia(closet,ids,id,salta=[]){const L=ids.map(i=>closet.find(g=>g.id===i)).filter(Boolean),v=L.find(g=>g.id===id),k=L.indexOf(v);if(!v)return null;const ca=capaDe(L)===v,E=closet.filter(g=>!ids.includes(g.id)&&!salta.includes(g.id)&&g.nombre!=='Prenda nueva'&&(ca?capa(g):g.cat===v.cat&&!capa(g)&&(v.cat!=='accesorio'||(g.lugar||'mano')===(v.lugar||'mano'))));let b=null,bp=-1e9;for(const g of E){const M=[...L];M[k]=g;const p=conjunto(M)-Math.abs(lee(g).f-lee(v).f);if(p>bp){bp=p;b=g}}if(!b)return null;const M=[...L];M[k]=b;return{ids:M.map(g=>g.id),nueva:b}}
 // ¿Conviene comprarla? Con cuántas prendas del clóset combina y si ya hay una muy parecida.
@@ -204,5 +216,5 @@ function collage(P,alto=400){const L=P.map(p=>p.g),ca=capaDe(L),de=c=>P.filter(p
     const S=T.reduce((t,p)=>t+p.h,0),sep=T.length>1?Math.min(46,(AH-S)/(T.length-1)):0;let y=(alto-S-sep*(T.length-1))/2;T.forEach((p,i)=>{const libre=W-p.w,des=p.k==='joya'?.72:p.k==='capa'?.9:i%2?.35:.6;R.push({g:p.g,x:p.w>W?292-p.w:x+libre*des,y,w:p.w,h:p.h,lado:1});y+=p.h+sep})}
   return R.map(q=>({...q,x:q.x/3,y:q.y/alto*100,w:q.w/3,h:q.h/alto*100}))}
 const tonos=L=>{const v=new Map();for(const g of L){const c=lee(g).C;if(c&&!v.has(c.n))v.set(c.n,HEX[c.n]||'#bbb')}return[...v].slice(0,5)};
-window.LOOK={collage,mide,teje,espalda,abierta,lugar,SVG};window.ESTILO={capaDe,adentro,cambia,prueba,tonos,clave,capa,conversa,juzga,arma,razon,lee,faltaZ,COMUN};
+window.LOOK={collage,mide,teje,espalda,abierta,lugar,SVG};window.ESTILO={combina,capaDe,adentro,cambia,prueba,tonos,clave,capa,conversa,juzga,arma,razon,lee,faltaZ,COMUN};
 })();
