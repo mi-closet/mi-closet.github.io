@@ -73,7 +73,7 @@ async function abre(u){if(!u||abierta)return;abierta=true;yo=u;try{dir=JSON.pars
   // Tope de prendas y permiso de IA de esta cuenta. El servidor lo vuelve a comprobar en cada pregunta.
   const perfil=Promise.resolve(nube.from('perfiles').select('*')).then(({data})=>{const p=data?.[0];if(p){NUBE.limite=p.limite;NUBE.ia=!!p.ia}}).catch(()=>{});
   window.claude={use:async n=>(n==='sample'&&(await perfil,!NUBE.ia))?null:({user:{isOwner:async()=>true,id:async()=>yo.id},db,assets,sample:ia,downloads})[n]||null};
-  $('entrada').hidden=true;$('app').hidden=false;$('correo').textContent=yo.email||'';const e=document.createElement('script');e.src='app.js?v=3';document.body.append(e)}
+  $('entrada').hidden=true;$('app').hidden=false;$('correo').textContent=yo.email||'';const e=document.createElement('script');e.src='app.js?v=5';document.body.append(e)}
 let recupera=/type=recovery/.test(location.hash);
 nube.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){recupera=true;$('entrada').hidden=false;pinta('clave')}else if(ev==='SIGNED_OUT'&&abierta)location.reload();else if(ev==='SIGNED_IN'&&!recupera&&s)setTimeout(()=>abre(s.user),0)});
 nube.auth.getSession().then(({data:{session:s}})=>{if(recupera&&s){$('entrada').hidden=false;pinta('clave')}else if(s)abre(s.user);else{$('entrada').hidden=false;pinta('entrar')}});
